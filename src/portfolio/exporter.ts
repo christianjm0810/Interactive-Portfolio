@@ -38,6 +38,7 @@ export async function exportSingleFileSelf(): Promise<void> {
   const clonedGate = clone.querySelector('#layer-3-gatekeeper');
   if (clonedGate?.classList.contains('dismissed')) {
     clonedGate.remove();
+    clone.querySelector('body')?.classList.remove('gatekeeper-open');
   }
   clone.querySelectorAll('.is-cmd-pulse, .overcharging-shake').forEach((el) => {
     el.classList.remove('is-cmd-pulse', 'overcharging-shake');

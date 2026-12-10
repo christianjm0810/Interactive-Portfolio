@@ -180,6 +180,16 @@ a.btn-terminal,
   transition: opacity 420ms var(--ease-out), visibility 420ms var(--ease-out);
 }
 
+html:has(body.gatekeeper-open),
+body.gatekeeper-open {
+  overflow: hidden !important;
+  height: 100dvh !important;
+}
+
+body.gatekeeper-open #layer-1-matrix {
+  display: none !important;
+}
+
 #layer-3-gatekeeper.dismissed {
   opacity: 0;
   visibility: hidden;
@@ -4091,6 +4101,23 @@ a.btn-terminal,
     gap: 6px;
   }
 
+  .gatekeeper-chassis .monitor-console-deck {
+    padding: 4px 10px;
+  }
+
+  .gatekeeper-chassis .deck-keyboard-cluster {
+    max-width: 140px;
+    padding: 3px 6px;
+  }
+
+  .gatekeeper-chassis .key-row-fn {
+    display: none;
+  }
+
+  .gatekeeper-chassis .key-row span {
+    height: 4px;
+  }
+
   .monitor-crt-cavity {
     padding: 5px;
   }
@@ -4207,160 +4234,199 @@ a.btn-terminal,
     font-size: 13px;
   }
 
-  /* Desktop Only: Maximize Start Screen / Breach Protocol Minigame Space & Typography */
+  /* Desktop Only: Maximize Start Screen / Breach Protocol Space & Typography with Zero Scroll */
+  #layer-3-gatekeeper {
+    overflow: hidden;
+  }
+
+  .gatekeeper-chassis {
+    height: 100dvh;
+    min-height: 0;
+    flex: 1 1 0%;
+    overflow: hidden;
+    padding: clamp(5px, 0.85vh, 11px) clamp(10px, 1.2vw, 18px);
+    gap: clamp(4px, 0.65vh, 9px);
+  }
+
+  .gatekeeper-chassis .monitor-top-crown {
+    padding: 4px 12px;
+    flex-shrink: 0;
+  }
+
+  .gatekeeper-chassis .monitor-console-deck {
+    padding: 4px 12px;
+    flex-shrink: 0;
+  }
+
+  .gatekeeper-chassis .monitor-crt-cavity {
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(5px, 0.7vh, 9px);
+  }
+
   .gatekeeper-box {
-    padding: clamp(12px, 1.8vh, 24px) clamp(16px, 2vw, 32px);
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(8px, 1.2vh, 18px) clamp(14px, 1.8vw, 28px);
     justify-content: stretch;
   }
 
   .gatekeeper-terminal-window {
     max-width: min(1620px, 100%);
-    flex: 1 1 auto;
+    flex: 1 1 0%;
+    min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   .gatekeeper-terminal-bar {
-    padding: clamp(9px, 1.2vh, 14px) clamp(18px, 2vw, 28px);
-    font-size: clamp(13.5px, min(1.02vw, 1.65vh), 16.5px);
+    flex-shrink: 0;
+    padding: clamp(6px, 0.9vh, 12px) clamp(16px, 2vw, 28px);
+    font-size: clamp(13px, min(1vw, 1.6vh), 16px);
   }
 
   .gatekeeper-terminal-body {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
     justify-content: space-evenly;
-    padding: clamp(16px, 2.2vh, 34px) clamp(24px, 3vw, 48px);
-    gap: clamp(12px, 1.8vh, 26px);
+    padding: clamp(8px, 1.35vh, 24px) clamp(20px, 2.8vw, 46px);
+    gap: clamp(6px, 1.05vh, 18px);
   }
 
   .gatekeeper-header-block {
-    gap: clamp(5px, 0.8vh, 10px);
+    gap: clamp(3px, 0.5vh, 8px);
   }
 
   .gatekeeper-kicker {
-    font-size: clamp(13.5px, min(1.08vw, 1.75vh), 18px);
+    font-size: clamp(12px, min(1.02vw, 1.65vh), 17px);
     letter-spacing: clamp(0.1em, 0.24vw, 0.2em);
   }
 
   .gatekeeper-title {
-    font-size: clamp(30px, min(2.8vw, 4.5vh), 52px);
+    font-size: clamp(24px, min(2.6vw, 3.85vh), 48px);
   }
 
   .gatekeeper-subtitle {
-    font-size: clamp(15px, min(1.3vw, 2.1vh), 22px);
+    font-size: clamp(13px, min(1.22vw, 1.88vh), 20px);
   }
 
   .gatekeeper-bio {
-    padding: clamp(14px, 1.8vh, 24px) clamp(20px, 2.4vw, 34px);
-    font-size: clamp(15.5px, min(1.24vw, 2.08vh), 21px);
-    line-height: 1.56;
+    padding: clamp(8px, 1.2vh, 20px) clamp(16px, 2.2vw, 32px);
+    font-size: clamp(14px, min(1.18vw, 1.92vh), 20px);
+    line-height: 1.48;
+    max-height: 23vh;
+    overflow-y: auto;
   }
 
   .gatekeeper-bio-label {
-    font-size: clamp(13.5px, min(1.06vw, 1.75vh), 17px);
-    margin-bottom: clamp(6px, 0.9vh, 11px);
+    font-size: clamp(12px, min(1vw, 1.65vh), 16.5px);
+    margin-bottom: clamp(4px, 0.6vh, 9px);
   }
 
   .breach-console {
-    padding: clamp(14px, 1.9vh, 26px) clamp(20px, 2.4vw, 34px);
-    gap: clamp(12px, 1.5vh, 20px);
+    padding: clamp(9px, 1.3vh, 22px) clamp(16px, 2.2vw, 32px);
+    gap: clamp(7px, 1vh, 16px);
   }
 
   .breach-axis-badge {
-    font-size: clamp(14px, min(1.08vw, 1.75vh), 17.5px);
-    padding: clamp(6px, 0.8vh, 9px) clamp(14px, 1.3vw, 18px);
+    font-size: clamp(12.5px, min(1.02vw, 1.65vh), 17px);
+    padding: clamp(4px, 0.6vh, 8px) clamp(12px, 1.2vw, 18px);
   }
 
   .breach-reset-btn {
-    min-height: clamp(40px, 4.5vh, 48px);
-    padding: 8px 18px;
-    font-size: clamp(13.5px, min(1.04vw, 1.7vh), 16.5px);
+    min-height: clamp(34px, 4vh, 46px);
+    padding: 6px 16px;
+    font-size: clamp(12.5px, min(1vw, 1.62vh), 16px);
   }
 
   .breach-workspace {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-    gap: clamp(24px, 3vw, 48px);
+    gap: clamp(18px, 2.6vw, 44px);
     align-items: center;
   }
 
   .breach-matrix-panel,
   .breach-daemon-panel {
-    gap: clamp(10px, 1.4vh, 18px);
+    gap: clamp(6px, 0.95vh, 16px);
   }
 
   .breach-panel-block {
-    gap: clamp(7px, 0.95vh, 12px);
+    gap: clamp(4px, 0.65vh, 10px);
   }
 
   .breach-panel-label {
-    font-size: clamp(13px, min(0.98vw, 1.62vh), 16px);
+    font-size: clamp(11.5px, min(0.95vw, 1.55vh), 15.5px);
   }
 
   .breach-matrix-grid {
-    grid-template-columns: clamp(36px, 2.8vw, 46px) repeat(4, minmax(clamp(58px, 4.8vw, 88px), 1fr));
-    gap: clamp(8px, min(0.8vw, 1.1vh), 13px);
+    grid-template-columns: clamp(32px, 2.6vw, 44px) repeat(4, minmax(clamp(54px, 4.6vw, 84px), 1fr));
+    gap: clamp(6px, min(0.75vw, 0.9vh), 12px);
     width: 100%;
-    max-width: 560px;
+    max-width: 540px;
   }
 
   .breach-axis-corner,
   .breach-axis-head {
-    font-size: clamp(13px, min(1vw, 1.62vh), 16px);
+    font-size: clamp(11.5px, min(0.95vw, 1.55vh), 15.5px);
   }
 
   .breach-cell {
-    height: clamp(48px, min(4.3vw, 6.2vh), 72px);
-    font-size: clamp(17px, min(1.4vw, 2.25vh), 23px);
+    min-height: 0;
+    height: clamp(34px, min(4vw, 5vh), 64px);
+    font-size: clamp(15px, min(1.32vw, 2.05vh), 22px);
   }
 
   .breach-target-seq,
   .breach-buffer-slots {
-    gap: clamp(8px, 0.9vw, 14px);
+    gap: clamp(8px, 0.85vw, 14px);
   }
 
   .breach-daemon-chip,
   .breach-buffer-slot {
-    font-size: clamp(16px, min(1.28vw, 2.08vh), 21px);
-    padding: clamp(9px, 1.1vh, 13px) clamp(15px, 1.4vw, 22px);
-    min-width: clamp(62px, 5vw, 84px);
+    font-size: clamp(14px, min(1.2vw, 1.9vh), 20px);
+    padding: clamp(6px, 0.85vh, 12px) clamp(12px, 1.3vw, 20px);
+    min-width: clamp(54px, 4.6vw, 80px);
   }
 
   .breach-hint-copy {
-    font-size: clamp(14.5px, min(1.16vw, 1.92vh), 19px);
-    line-height: 1.54;
+    font-size: clamp(13px, min(1.1vw, 1.78vh), 18px);
+    line-height: 1.46;
   }
 
   .breach-unlocked-panel {
-    padding: clamp(16px, 2.2vh, 28px);
-    gap: clamp(12px, 1.6vh, 20px);
+    padding: clamp(12px, 1.6vh, 24px);
+    gap: clamp(8px, 1.1vh, 16px);
   }
 
   .breach-unlocked-note {
-    font-size: clamp(15.5px, min(1.25vw, 2.05vh), 20px);
+    font-size: clamp(14px, min(1.18vw, 1.9vh), 19.5px);
   }
 
   .breach-unlocked-actions {
-    gap: 12px;
+    gap: 10px;
   }
 
   .breach-unlocked-actions > button {
-    min-height: clamp(46px, 5vh, 56px);
-    padding: 10px 22px;
-    font-size: clamp(14.5px, min(1.1vw, 1.8vh), 17.5px);
+    min-height: clamp(38px, 4.4vh, 52px);
+    padding: 8px 20px;
+    font-size: clamp(13.5px, min(1.06vw, 1.7vh), 17px);
   }
 
   .gatekeeper-actions {
     max-width: min(1160px, 100%);
-    gap: clamp(9px, 1.3vh, 16px);
+    gap: clamp(5px, 0.8vh, 12px);
   }
 
   .gatekeeper-telemetry {
-    font-size: clamp(14px, min(1.1vw, 1.82vh), 18px);
+    font-size: clamp(12.5px, min(1.04vw, 1.7vh), 17.5px);
   }
 
   .gatekeeper-skip-btn {
-    min-height: clamp(44px, 4.8vh, 54px);
-    padding: 10px 28px;
-    font-size: clamp(14px, min(1.08vw, 1.78vh), 17px);
+    min-height: clamp(36px, 4.2vh, 50px);
+    padding: 7px 24px;
+    font-size: clamp(13px, min(1.04vw, 1.68vh), 16.5px);
   }
 }
 

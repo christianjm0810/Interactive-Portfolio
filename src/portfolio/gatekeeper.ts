@@ -122,6 +122,7 @@ export function initGatekeeper(
   let hasEnteredWorkspace = false;
 
   const gate = document.getElementById('layer-3-gatekeeper');
+  document.body.classList.toggle('gatekeeper-open', Boolean(gate && !gate.classList.contains('dismissed')));
   const chassis = document.getElementById('gatekeeper-chassis');
   const card = document.querySelector('#layer-3-gatekeeper .gatekeeper-box') as HTMLElement | null;
   const phosphorGlow = document.getElementById('gatekeeper-phosphor-glow');
@@ -450,6 +451,7 @@ export function initGatekeeper(
       gate.classList.add('dismissed');
       gate.setAttribute('aria-hidden', 'true');
     }
+    document.body.classList.remove('gatekeeper-open');
 
     sparkEngine.unlockAndStart();
 
@@ -470,6 +472,7 @@ export function initGatekeeper(
     resetPuzzle(false);
     gate.classList.remove('dismissed');
     gate.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('gatekeeper-open');
     matrixGridEl?.querySelector<HTMLButtonElement>('.breach-cell.is-selectable')?.focus({ preventScroll: true });
   }
 
