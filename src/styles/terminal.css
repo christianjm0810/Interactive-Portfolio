@@ -2694,6 +2694,18 @@ a.btn-terminal,
   min-width: 0;
 }
 
+.achievements-modal-title {
+  font-size: 16px;
+  color: #fff;
+  font-weight: 800;
+}
+
+.achievements-modal-summary {
+  font-size: 12px;
+  color: var(--hacker-green);
+  margin-top: 4px;
+}
+
 .achievements-modal-actions {
   display: flex;
   align-items: center;
@@ -4114,3 +4126,316 @@ a.btn-terminal,
   }
 }
 
+/* Desktop Only: Maximize Game Card Interior Space & Legible Typography (Tablet & Mobile Untouched) */
+@media (min-width: 1181px) and (min-height: 721px) and (hover: hover) and (pointer: fine) {
+  .stream-games-grid {
+    gap: clamp(14px, 1.5vw, 22px);
+  }
+
+  .stream-game-card {
+    padding: clamp(18px, 2.2vh, 26px) clamp(18px, 1.7vw, 26px);
+    gap: clamp(12px, 1.6vh, 20px);
+  }
+
+  .card-select-btn {
+    justify-content: space-evenly;
+    gap: clamp(10px, 1.5vh, 18px);
+    padding: 4px 2px;
+  }
+
+  .card-meta-line {
+    font-size: clamp(13px, min(1vw, 1.7vh), 16.5px);
+    line-height: 1.38;
+    letter-spacing: 0.055em;
+  }
+
+  .card-title {
+    font-size: clamp(23px, min(2vw, 3.25vh), 35px);
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+  }
+
+  .card-summary {
+    max-width: 100%;
+    font-size: clamp(16.5px, min(1.24vw, 2.15vh), 22.5px);
+    line-height: 1.52;
+  }
+
+  .card-tech-list {
+    max-width: 100%;
+    font-size: clamp(14px, min(1.06vw, 1.85vh), 18.5px);
+    line-height: 1.45;
+  }
+
+  .card-play-btn {
+    min-height: clamp(48px, 5.2vh, 58px);
+    padding: clamp(11px, 1.3vh, 15px) 18px;
+    font-size: clamp(14px, min(1.02vw, 1.75vh), 17.5px);
+    letter-spacing: 0.07em;
+  }
+
+  .main-workspace.is-dual-view .stream-game-card {
+    padding: clamp(12px, 1.4vh, 16px) clamp(12px, 1.1vw, 16px);
+    gap: 10px;
+  }
+
+  .main-workspace.is-dual-view .card-select-btn {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .main-workspace.is-dual-view .card-meta-line {
+    font-size: clamp(11.5px, 0.78vw, 13.5px);
+  }
+
+  .main-workspace.is-dual-view .card-title {
+    font-size: clamp(18px, 1.35vw, 24px);
+  }
+
+  .main-workspace.is-dual-view .card-summary {
+    font-size: clamp(13.5px, 0.92vw, 16px);
+    line-height: 1.44;
+  }
+
+  .main-workspace.is-dual-view .card-tech-list {
+    font-size: clamp(12px, 0.82vw, 14px);
+  }
+
+  .main-workspace.is-dual-view .card-play-btn {
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  /* Desktop Only: Maximize Start Screen / Breach Protocol Minigame Space & Typography */
+  .gatekeeper-box {
+    padding: clamp(12px, 1.8vh, 24px) clamp(16px, 2vw, 32px);
+    justify-content: stretch;
+  }
+
+  .gatekeeper-terminal-window {
+    max-width: min(1620px, 100%);
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gatekeeper-terminal-bar {
+    padding: clamp(9px, 1.2vh, 14px) clamp(18px, 2vw, 28px);
+    font-size: clamp(13.5px, min(1.02vw, 1.65vh), 16.5px);
+  }
+
+  .gatekeeper-terminal-body {
+    flex: 1 1 auto;
+    justify-content: space-evenly;
+    padding: clamp(16px, 2.2vh, 34px) clamp(24px, 3vw, 48px);
+    gap: clamp(12px, 1.8vh, 26px);
+  }
+
+  .gatekeeper-header-block {
+    gap: clamp(5px, 0.8vh, 10px);
+  }
+
+  .gatekeeper-kicker {
+    font-size: clamp(13.5px, min(1.08vw, 1.75vh), 18px);
+    letter-spacing: clamp(0.1em, 0.24vw, 0.2em);
+  }
+
+  .gatekeeper-title {
+    font-size: clamp(30px, min(2.8vw, 4.5vh), 52px);
+  }
+
+  .gatekeeper-subtitle {
+    font-size: clamp(15px, min(1.3vw, 2.1vh), 22px);
+  }
+
+  .gatekeeper-bio {
+    padding: clamp(14px, 1.8vh, 24px) clamp(20px, 2.4vw, 34px);
+    font-size: clamp(15.5px, min(1.24vw, 2.08vh), 21px);
+    line-height: 1.56;
+  }
+
+  .gatekeeper-bio-label {
+    font-size: clamp(13.5px, min(1.06vw, 1.75vh), 17px);
+    margin-bottom: clamp(6px, 0.9vh, 11px);
+  }
+
+  .breach-console {
+    padding: clamp(14px, 1.9vh, 26px) clamp(20px, 2.4vw, 34px);
+    gap: clamp(12px, 1.5vh, 20px);
+  }
+
+  .breach-axis-badge {
+    font-size: clamp(14px, min(1.08vw, 1.75vh), 17.5px);
+    padding: clamp(6px, 0.8vh, 9px) clamp(14px, 1.3vw, 18px);
+  }
+
+  .breach-reset-btn {
+    min-height: clamp(40px, 4.5vh, 48px);
+    padding: 8px 18px;
+    font-size: clamp(13.5px, min(1.04vw, 1.7vh), 16.5px);
+  }
+
+  .breach-workspace {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    gap: clamp(24px, 3vw, 48px);
+    align-items: center;
+  }
+
+  .breach-matrix-panel,
+  .breach-daemon-panel {
+    gap: clamp(10px, 1.4vh, 18px);
+  }
+
+  .breach-panel-block {
+    gap: clamp(7px, 0.95vh, 12px);
+  }
+
+  .breach-panel-label {
+    font-size: clamp(13px, min(0.98vw, 1.62vh), 16px);
+  }
+
+  .breach-matrix-grid {
+    grid-template-columns: clamp(36px, 2.8vw, 46px) repeat(4, minmax(clamp(58px, 4.8vw, 88px), 1fr));
+    gap: clamp(8px, min(0.8vw, 1.1vh), 13px);
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .breach-axis-corner,
+  .breach-axis-head {
+    font-size: clamp(13px, min(1vw, 1.62vh), 16px);
+  }
+
+  .breach-cell {
+    height: clamp(48px, min(4.3vw, 6.2vh), 72px);
+    font-size: clamp(17px, min(1.4vw, 2.25vh), 23px);
+  }
+
+  .breach-target-seq,
+  .breach-buffer-slots {
+    gap: clamp(8px, 0.9vw, 14px);
+  }
+
+  .breach-daemon-chip,
+  .breach-buffer-slot {
+    font-size: clamp(16px, min(1.28vw, 2.08vh), 21px);
+    padding: clamp(9px, 1.1vh, 13px) clamp(15px, 1.4vw, 22px);
+    min-width: clamp(62px, 5vw, 84px);
+  }
+
+  .breach-hint-copy {
+    font-size: clamp(14.5px, min(1.16vw, 1.92vh), 19px);
+    line-height: 1.54;
+  }
+
+  .breach-unlocked-panel {
+    padding: clamp(16px, 2.2vh, 28px);
+    gap: clamp(12px, 1.6vh, 20px);
+  }
+
+  .breach-unlocked-note {
+    font-size: clamp(15.5px, min(1.25vw, 2.05vh), 20px);
+  }
+
+  .breach-unlocked-actions {
+    gap: 12px;
+  }
+
+  .breach-unlocked-actions > button {
+    min-height: clamp(46px, 5vh, 56px);
+    padding: 10px 22px;
+    font-size: clamp(14.5px, min(1.1vw, 1.8vh), 17.5px);
+  }
+
+  .gatekeeper-actions {
+    max-width: min(1160px, 100%);
+    gap: clamp(9px, 1.3vh, 16px);
+  }
+
+  .gatekeeper-telemetry {
+    font-size: clamp(14px, min(1.1vw, 1.82vh), 18px);
+  }
+
+  .gatekeeper-skip-btn {
+    min-height: clamp(44px, 4.8vh, 54px);
+    padding: 10px 28px;
+    font-size: clamp(14px, min(1.08vw, 1.78vh), 17px);
+  }
+}
+
+/* Desktop Only: Larger, Highly Legible Achievements Popup Modal (Tablet & Mobile Untouched) */
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  .achievements-modal {
+    padding: 28px;
+  }
+
+  .achievements-modal-card {
+    width: min(1080px, 92vw);
+    max-height: min(90dvh, 880px);
+  }
+
+  .achievements-modal-bar {
+    padding: 12px 20px;
+    font-size: clamp(13.5px, 1vw, 15.5px);
+  }
+
+  .achievements-modal-bar .btn-terminal {
+    min-height: 40px;
+    padding: 7px 14px;
+    font-size: clamp(13px, 0.95vw, 15px);
+  }
+
+  .achievements-modal-body {
+    padding: clamp(22px, 2.4vh, 30px) clamp(24px, 2.5vw, 34px);
+    gap: clamp(16px, 2vh, 24px);
+  }
+
+  .achievements-modal-head {
+    gap: 16px 24px;
+    align-items: center;
+  }
+
+  .achievements-modal-title {
+    font-size: clamp(22px, 1.75vw, 28px);
+    letter-spacing: 0.04em;
+  }
+
+  .achievements-modal-summary {
+    font-size: clamp(14.5px, 1.1vw, 17.5px);
+    margin-top: 6px;
+  }
+
+  .achievements-modal-actions {
+    gap: 12px;
+  }
+
+  .achievements-modal-actions .btn-terminal {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: clamp(13.5px, 1vw, 15.5px);
+  }
+
+  .achievements-list {
+    gap: clamp(14px, 1.4vw, 18px);
+    padding-right: 8px;
+  }
+
+  .achievement-item {
+    padding: clamp(16px, 1.9vh, 22px) clamp(18px, 1.6vw, 24px);
+    gap: 10px;
+  }
+
+  .achievement-item-title {
+    font-size: clamp(16.5px, 1.25vw, 20px);
+  }
+
+  .achievement-item-xp {
+    font-size: clamp(13.5px, 1vw, 16px);
+  }
+
+  .achievement-item-desc {
+    font-size: clamp(14.5px, 1.08vw, 17px);
+    line-height: 1.55;
+  }
+}

@@ -674,6 +674,14 @@ export class SparkStreamEngine {
     this.canvas.width = wrapper.clientWidth;
     this.canvas.height = wrapper.clientHeight;
     this.renderBackdropIfVisible();
+
+    const grid = document.querySelector<HTMLElement>('.stream-games-grid');
+    const card = document.getElementById(`spark-card-${this.currentGame}`);
+    if (grid && card && grid.scrollWidth > grid.clientWidth + 4) {
+      this.ignoreCarouselSyncUntil = performance.now() + 200;
+      const targetLeft = Math.max(0, grid.scrollLeft + (card.getBoundingClientRect().left - grid.getBoundingClientRect().left));
+      grid.scrollTo({ left: targetLeft, behavior: 'auto' });
+    }
   }
 
   private hydrateGameCards(): void {
