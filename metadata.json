@@ -1,0 +1,8 @@
+{
+  "name": " Interactive Portfolio with MCP 5 - mejor pantalla de inicio y modulos de los tres juegos en ingles",
+  "description": "A modular, AI-ready sandbox framework for building interactive portfolios, digital twins, and immersive web experiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

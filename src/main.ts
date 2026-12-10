@@ -1,0 +1,275 @@
+import './styles/tokens.css';
+import './styles/terminal.css';
+
+import { audioEngine } from './portfolio/audio';
+import { exportSingleFileSelf } from './portfolio/exporter';
+import { initGatekeeper } from './portfolio/gatekeeper';
+import { progressionEngine } from './portfolio/progression';
+import { SparkStreamEngine } from './portfolio/sparkEngine';
+import { startTelemetryLoop, recordTelemetryEvent } from './portfolio/telemetry';
+import { createTerminalExecutor } from './portfolio/terminal';
+
+type MainModule = 'SPARK' | 'SYSTEM' | 'DUAL';
+
+const sparkEngine = new SparkStreamEngine();
+
+function syncSparkFocusReadout(): void {
+  const sparkSec = document.getElementById('module-spark');
+  const sparkState = document.getElementById('spark-chassis-state');
+  if (!sparkSec || !sparkState) return;
+  if (sparkEngine.isCurrentGameActive()) {
+    sparkState.textContent = 'STREAMING';
+    return;
+  }
+  const hasFocus = sparkSec.contains(document.activeElement);
+  sparkState.textContent = hasFocus ? 'ACTIVE' : 'STANDBY';
+}
+
+function syncSystemFocusReadout(): void {
+  const systemSec = document.getElementById('module-system');
+  const systemState = document.getElementById('system-chassis-state');
+  if (!systemSec || !systemState) return;
+  if (systemSec.classList.contains('is-cmd-pulse')) return;
+  const hasFocus = systemSec.contains(document.activeElement);
+  systemState.textContent = hasFocus ? 'ACTIVE' : 'STANDBY';
+}
+
+function switchMainModule(mod: MainModule): void {
+  audioEngine.playClick();
+  recordTelemetryEvent('MOD_SWITCH', mod);
+
+  const mainWorkspace = document.getElementById('main-workspace');
+  const sparkSec = document.getElementById('module-spark');
+  const systemSec = document.getElementById('module-system');
+  const tabSpark = document.getElementById('tab-spark');
+  const tabSystem = document.getElementById('tab-system');
+  const tabDual = document.getElementById('tab-dual');
+
+  if (!sparkSec || !systemSec || !tabSpark || !tabSystem) return;
+
+  mainWorkspace?.classList.toggle('is-dual-view', mod === 'DUAL');
+
+  tabSpark.classList.remove('active');
+  tabSystem.classList.remove('active');
+  tabDual?.classList.remove('active');
+
+  tabSpark.setAttribute('aria-selected', 'false');
+  tabSystem.setAttribute('aria-selected', 'false');
+  tabDual?.setAttribute('aria-selected', 'false');
+
+  if (mod === 'SPARK') {
+    sparkSec.classList.remove('hidden');
+    systemSec.classList.add('hidden');
+    tabSpark.classList.add('active');
+    tabSpark.setAttribute('aria-selected', 'true');
+    sparkEngine.resize();
+    sparkEngine.updateUIControls();
+  } else if (mod === 'SYSTEM') {
+    sparkSec.classList.add('hidden');
+    systemSec.classList.remove('hidden');
+    tabSystem.classList.add('active');
+    tabSystem.setAttribute('aria-selected', 'true');
+    sparkEngine.pauseAllGames();
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.getElementById('terminal-input')?.focus();
+    }
+  } else if (mod === 'DUAL') {
+    sparkSec.classList.remove('hidden');
+    systemSec.classList.remove('hidden');
+    tabDual?.classList.add('active');
+    tabDual?.setAttribute('aria-selected', 'true');
+    sparkEngine.resize();
+    sparkEngine.updateUIControls();
+  }
+
+  syncSparkFocusReadout();
+  syncSystemFocusReadout();
+}
+
+const sparkModuleEl = document.getElementById('module-spark');
+sparkModuleEl?.addEventListener('focusin', syncSparkFocusReadout);
+sparkModuleEl?.addEventListener('focusout', () => window.setTimeout(syncSparkFocusReadout, 0));
+
+const systemModuleEl = document.getElementById('module-system');
+systemModuleEl?.addEventListener('focusin', syncSystemFocusReadout);
+systemModuleEl?.addEventListener('focusout', () => window.setTimeout(syncSystemFocusReadout, 0));
+
+let reopenBreachProtocol: (() => void) | null = null;
+const terminalExec = createTerminalExecutor(sparkEngine, switchMainModule, () => reopenBreachProtocol?.());
+const terminalHistory: string[] = [];
+let terminalHistoryIdx = -1;
+
+function handleTerminalSubmit(e: SubmitEvent): void {
+  e.preventDefault();
+  const input = document.getElementById('terminal-input') as HTMLInputElement | null;
+  if (!input) return;
+  const val = input.value.trim();
+  if (val) {
+    if (terminalHistory[terminalHistory.length - 1] !== val) {
+      terminalHistory.push(val);
+      if (terminalHistory.length > 50) terminalHistory.shift();
+    }
+    terminalHistoryIdx = terminalHistory.length;
+    terminalExec(val);
+    input.value = '';
+  }
+}
+
+document.getElementById('terminal-input')?.addEventListener('keydown', (e) => {
+  const input = e.currentTarget as HTMLInputElement;
+  if (terminalHistory.length === 0) return;
+  if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    terminalHistoryIdx = Math.max(0, terminalHistoryIdx === -1 ? terminalHistory.length - 1 : terminalHistoryIdx - 1);
+    input.value = terminalHistory[terminalHistoryIdx] ?? '';
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (terminalHistoryIdx < terminalHistory.length - 1) {
+      terminalHistoryIdx++;
+      input.value = terminalHistory[terminalHistoryIdx] ?? '';
+    } else {
+      terminalHistoryIdx = terminalHistory.length;
+      input.value = '';
+    }
+  }
+});
+
+// Wire DOM events cleanly
+document.getElementById('tab-spark')?.addEventListener('click', () => switchMainModule('SPARK'));
+document.getElementById('tab-system')?.addEventListener('click', () => switchMainModule('SYSTEM'));
+document.getElementById('tab-dual')?.addEventListener('click', () => switchMainModule('DUAL'));
+document.getElementById('btn-audio-toggle')?.addEventListener('click', () => audioEngine.toggleMute());
+document.getElementById('btn-export-html')?.addEventListener('click', () => void exportSingleFileSelf());
+
+document.getElementById('spark-btn-g1')?.addEventListener('click', () => sparkEngine.setGame(0));
+document.getElementById('spark-btn-g2')?.addEventListener('click', () => sparkEngine.setGame(1));
+document.getElementById('spark-btn-g3')?.addEventListener('click', () => sparkEngine.setGame(2));
+document.getElementById('spark-btn-start')?.addEventListener('click', () => sparkEngine.toggleCurrentGamePlay());
+document.getElementById('spark-btn-reset')?.addEventListener('click', () => sparkEngine.restartCurrentGame());
+
+[0, 1, 2].forEach((idx) => {
+  document.getElementById(`spark-card-select-${idx}`)?.addEventListener('click', () => sparkEngine.setGame(idx));
+  document.getElementById(`spark-card-play-${idx}`)?.addEventListener('click', () => sparkEngine.playGame(idx));
+});
+
+document.getElementById('spark-save-url-btn')?.addEventListener('click', () => sparkEngine.saveCurrentStreamUrl(false));
+document.getElementById('spark-clear-url-btn')?.addEventListener('click', () => sparkEngine.clearCurrentStreamUrl());
+document.getElementById('spark-stream-url-input')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    sparkEngine.saveCurrentStreamUrl(true);
+  }
+});
+
+document.getElementById('stream-focus-btn')?.addEventListener('click', () => sparkEngine.focusStreamPlayer());
+document.getElementById('stream-fullscreen-btn')?.addEventListener('click', () => sparkEngine.toggleStreamFullscreen());
+document.getElementById('spark-btn-stop-session')?.addEventListener('click', () => sparkEngine.stopSession());
+document.getElementById('game-stream-viewport')?.addEventListener('click', () => sparkEngine.focusStreamPlayer());
+document.getElementById('stream-retry-btn')?.addEventListener('click', () => sparkEngine.retryCurrentStream());
+document.getElementById('stream-local-fallback-btn')?.addEventListener('click', () => sparkEngine.fallbackToLocalReceptor());
+
+document.querySelectorAll<HTMLButtonElement>('[data-term-cmd]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const cmd = btn.dataset.termCmd;
+    if (cmd) terminalExec(cmd);
+  });
+});
+
+document.getElementById('terminal-form')?.addEventListener('submit', (e) => handleTerminalSubmit(e as SubmitEvent));
+
+// Keep focused text inputs comfortably visible when mobile virtual keyboards open
+['terminal-input', 'spark-stream-url-input'].forEach((id) => {
+  document.getElementById(id)?.addEventListener('focus', (e) => {
+    const target = e.currentTarget as HTMLElement;
+    if (window.matchMedia('(max-width: 960px), (pointer: coarse)').matches) {
+      window.setTimeout(() => {
+        target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 150);
+    }
+  });
+});
+
+// Global keyboard shortcuts: M to mute/unmute, Escape to close modal or exit active game session
+window.addEventListener('keydown', (e) => {
+  const modal = document.getElementById('achievements-modal');
+  if (e.key === 'Escape' && modal?.classList.contains('open')) {
+    e.preventDefault();
+    progressionEngine.closeAchievementsModal();
+    return;
+  }
+  if (e.key === 'Escape' && sparkEngine.isCurrentGameActive() && !document.fullscreenElement) {
+    e.preventDefault();
+    sparkEngine.stopSession();
+    return;
+  }
+  const tag = (document.activeElement as HTMLElement | null)?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    audioEngine.toggleMute();
+  }
+});
+
+const gatekeeperController = initGatekeeper(sparkEngine, switchMainModule);
+reopenBreachProtocol = gatekeeperController.reopenBreach;
+const bootSystemGatekeeper = gatekeeperController.bootInstant;
+
+// Wire Workspace Clearance Bar & Achievements Modal
+const openAchBtn = document.getElementById('btn-open-achievements');
+const closeAchBtn = document.getElementById('btn-close-achievements');
+const achModal = document.getElementById('achievements-modal');
+const bioStateBtn = document.getElementById('clearance-bio-state');
+const modalBreachBtn = document.getElementById('btn-modal-breach');
+const modalResetBtn = document.getElementById('btn-modal-reset-progress');
+let resetConfirmArmed = false;
+let resetConfirmTimer: number | null = null;
+
+openAchBtn?.addEventListener('click', () => progressionEngine.openAchievementsModal(openAchBtn));
+closeAchBtn?.addEventListener('click', () => progressionEngine.closeAchievementsModal());
+achModal?.addEventListener('click', (e) => {
+  if (e.target === achModal) {
+    progressionEngine.closeAchievementsModal();
+  }
+});
+bioStateBtn?.addEventListener('click', () => {
+  audioEngine.playClick();
+  gatekeeperController.reopenBreach();
+});
+modalBreachBtn?.addEventListener('click', () => {
+  progressionEngine.closeAchievementsModal();
+  gatekeeperController.reopenBreach();
+});
+modalResetBtn?.addEventListener('click', () => {
+  if (!resetConfirmArmed) {
+    resetConfirmArmed = true;
+    modalResetBtn.textContent = 'Confirm Reset Progress?';
+    if (resetConfirmTimer !== null) window.clearTimeout(resetConfirmTimer);
+    resetConfirmTimer = window.setTimeout(() => {
+      resetConfirmArmed = false;
+      modalResetBtn.textContent = 'Reset Rank & Badges';
+    }, 3500);
+    return;
+  }
+  if (resetConfirmTimer !== null) {
+    window.clearTimeout(resetConfirmTimer);
+    resetConfirmTimer = null;
+  }
+  resetConfirmArmed = false;
+  modalResetBtn.textContent = 'Reset Rank & Badges';
+  progressionEngine.resetAllProgress();
+});
+
+progressionEngine.syncDom();
+startTelemetryLoop();
+
+// Expose compatibility globals
+Object.assign(window, {
+  audioEngine,
+  sparkEngine,
+  progressionEngine,
+  terminalExec,
+  handleTerminalSubmit,
+  switchMainModule,
+  bootSystemGatekeeper,
+  exportSingleFileSelf
+});

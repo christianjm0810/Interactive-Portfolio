@@ -1,0 +1,66 @@
+/* ========================================================
+   CHRISTIAN JIMÉNEZ MACHUCA // CYBER-NOIR DESIGN TOKENS
+   Paleta oficial del proyecto:
+   - Fondo Abisal: #0B0B0E
+   - Carmesí Cyber: #cc0000 (texto legible AA: #ff6b6b)
+   - Fósforo Terminal: #70FF00
+   ======================================================== */
+:root {
+  /* Core Surfaces */
+  --bg-void: #0B0B0E;
+  --surface-glass: rgba(11, 11, 14, 0.92);
+  --surface-card: rgba(16, 16, 22, 0.9);
+  --surface-elevated: rgba(20, 20, 28, 0.96);
+
+  /* Brand & Semantic Accents */
+  --crimson-red: #cc0000;
+  --crimson-text: #ff6b6b;
+  --crimson-red-glow: rgba(204, 0, 0, 0.55);
+  --crimson-red-subtle: rgba(204, 0, 0, 0.18);
+
+  --hacker-green: #70FF00;
+  --hacker-green-glow: rgba(112, 255, 0, 0.42);
+  --hacker-green-subtle: rgba(112, 255, 0, 0.12);
+
+  /* Accessible Typography Neutrals (WCAG AA >= 4.5:1 on #0B0B0E) */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Borders */
+  --border-crimson: rgba(204, 0, 0, 0.52);
+  --border-green: rgba(112, 255, 0, 0.48);
+  --border-muted: rgba(204, 0, 0, 0.28);
+
+  /* Typography */
+  --font-heading: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion Curves */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-ui: 180ms;
+
+  /* Monitor Chassis & Window Chrome */
+  --bezel-outer: #14141d;
+  --bezel-inner: #050507;
+  --bezel-width: clamp(4px, 0.7vw, 10px);
+  --monitor-window-bg: rgba(10, 10, 14, 0.88);
+  --monitor-bar-bg: rgba(18, 18, 25, 0.98);
+  --chassis-shell: #151520;
+  --chassis-ridge: #1c1c2a;
+  --chassis-bezel: #0f0f17;
+  --chassis-recess: #07070a;
+  --chassis-edge: rgba(148, 163, 184, 0.16);
+  --chassis-keycap: #1a1a26;
+
+  /* Radii & Spacing */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Responsive Mobile & Landscape Containment Tokens */
+  --mobile-btn-pad: 10px 12px;
+  --mobile-btn-font: 12px;
+  --mobile-card-pad: 14px 12px;
+  --mobile-shell-pad: 8px;
+}

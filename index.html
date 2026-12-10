@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Christian Jiménez Machuca | Game Programmer &amp; Simulation Engineer | Cyber-Noir Hacker Terminal</title>
+  <meta name="description" content="Terminal Hacker Cyber-Noir de Christian Jiménez Machuca. Especialista en programación de mecánicas en C++, simulación de físicas deterministas, shaders en tiempo real y arquitectura de sistemas 60 FPS." />
+  <meta property="og:title" content="Christian Jiménez Machuca // CYBER-NOIR TERMINAL" />
+  <meta property="og:description" content="Portafolio interactivo estilo terminal hacker: C++, físicas, shaders GLSL, 3 proyectos jugables y telemetría en tiempo real." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0B0B0E" />
+
+  <!-- Google Fonts: Orbitron, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- LAYER 0: VOID BACKDROP -->
+  <div id="layer-0-void" aria-hidden="true"></div>
+
+  <!-- LAYER 1: CYBER-NOIR WORKSPACE -->
+  <div id="layer-1-matrix" class="workspace-chassis">
+
+    <!-- Subtle Top Workstation Bezel Rim -->
+    <div class="monitor-top-crown workspace-top-crown" aria-hidden="true">
+      <span class="monitor-unit-brand">CYBER-NOIR // WORKSTATION</span>
+      <span class="monitor-crown-right">
+        <span class="monitor-plate monitor-plate-accent">SHELL TTY1</span>
+        <span class="monitor-power-dot workspace-power-dot"></span>
+      </span>
+    </div>
+
+    <!-- Recessed CRT Header Bay (tty1 + Identity enclosed inside monitor glass) -->
+    <div class="workspace-header-crt">
+      <div class="crt-scanlines workspace-header-scanlines" aria-hidden="true"></div>
+      <div class="workspace-header-glass" aria-hidden="true"></div>
+
+      <!-- Unified Shell Bar (tty1) + Compact Identity Strip -->
+      <div class="portfolio-shell-header">
+        <header class="portfolio-window-bar">
+          <div class="window-bar-left">
+            <span class="gatekeeper-terminal-title">tty1 // portfolio-shell</span>
+          </div>
+
+          <nav class="header-nav" role="tablist" aria-label="Navegación de módulos">
+            <button
+              id="tab-spark"
+              type="button"
+              role="tab"
+              aria-controls="module-spark"
+              class="btn-terminal window-tab active"
+              aria-selected="true"
+              title="My Videogames (3 Proyectos Cyber-Noir)"
+            >
+              <span aria-hidden="true" style="color: var(--hacker-green);">⚡</span>
+              <span class="font-heading">[My Videogames]</span>
+              <span class="hide-mobile" style="color: var(--text-muted);">(3 Videogames)</span>
+            </button>
+
+            <button
+              id="tab-system"
+              type="button"
+              role="tab"
+              aria-controls="module-system"
+              class="btn-terminal window-tab"
+              aria-selected="false"
+              title="Terminal System (Consola Cyberpunk y Telemetría)"
+            >
+              <span aria-hidden="true" style="color: var(--crimson-text);">🖥</span>
+              <span class="font-heading">[Terminal System]</span>
+              <span class="hide-mobile" style="color: var(--text-muted);">(Console)</span>
+            </button>
+
+            <button
+              id="tab-dual"
+              type="button"
+              role="tab"
+              aria-controls="module-spark module-system"
+              class="btn-terminal window-tab hide-mobile hide-tablet-portrait"
+              aria-selected="false"
+              title="Modo Dual: Juegos y Consola simultáneos"
+            >
+              <span aria-hidden="true" style="color: var(--hacker-green);">◫</span>
+              <span class="font-heading">[DUAL VIEW]</span>
+            </button>
+          </nav>
+
+          <div class="window-bar-right">
+            <button
+              id="btn-audio-toggle"
+              type="button"
+              class="btn-terminal btn-window-util"
+              aria-pressed="false"
+              aria-label="Silenciar audio"
+              title="Activar o silenciar efectos de sonido (Tecla M)"
+            >
+              <span id="audio-icon" aria-hidden="true">🔊</span>
+              <span id="audio-label" style="color: var(--hacker-green);">AUDIO ON</span>
+            </button>
+
+            <button
+              id="btn-export-html"
+              type="button"
+              class="btn-terminal btn-window-util hide-mobile"
+              title="Descargar copia HTML de este portafolio"
+            >
+              <span aria-hidden="true">⤓</span>
+              <span>Exportar HTML</span>
+            </button>
+
+            <span class="gatekeeper-terminal-glyphs hide-mobile" aria-hidden="true">_ &nbsp; □ &nbsp; ×</span>
+          </div>
+        </header>
+
+        <div class="portfolio-identity-bar">
+          <div class="brand-lockup">
+            <div class="brand-monogram" aria-hidden="true">CJ</div>
+            <div class="brand-text-wrap">
+              <div class="brand-title-row">
+                <h1 class="brand-name">CHRISTIAN JIMÉNEZ MACHUCA</h1>
+                <span class="brand-role-tag">ROOT // VIDEOGAME PROGRAMMER</span>
+              </div>
+              <p class="brand-sub">
+                <span style="color: var(--hacker-green);">&gt;</span> Art and Design of Video Games, Major in Programming 
+              </p>
+            </div>
+          </div>
+
+          <div class="pitch-inline">
+            <div class="pitch-copy">
+              <span style="color: var(--crimson-text); font-weight: 700;">&gt; DECRYPTED_INTERCEPT:</span>
+              <span style="color: var(--text-primary);">"Specialized in C++ and Unreal Engine 5 Blueprints"</span> 
+            </div>
+            <div class="pitch-actions">
+              <a
+                href="mailto:christianjm0810@gmail.com"
+                class="btn-terminal"
+                style="border-color: var(--crimson-red); color: var(--crimson-text); font-weight: 700;"
+              >
+                <span aria-hidden="true">✉</span> Contact 
+              </a>
+              <a
+                href="https://github.com/christianjm0810"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-terminal"
+                style="border-color: var(--border-green); color: var(--hacker-green); font-weight: 700;"
+              >
+                <span aria-hidden="true">⌥</span> GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Non-Blocking Hacker Clearance & Achievements Strip -->
+        <div class="portfolio-clearance-bar" aria-label="Hacker Clearance Progress">
+          <div class="clearance-rank-group">
+            <span class="clearance-kicker">CLEARANCE:</span>
+            <strong id="clearance-rank-title" class="clearance-rank-title">LVL 1 · SCRIPT KIDDIE</strong>
+            <div class="clearance-xp-track" aria-hidden="true">
+              <div id="clearance-xp-fill" class="clearance-xp-fill"></div>
+            </div>
+            <span id="clearance-xp-text" class="clearance-xp-text font-mono">0 / 60 XP</span>
+          </div>
+
+          <div class="clearance-actions">
+            <button
+              id="clearance-bio-state"
+              type="button"
+              class="btn-terminal btn-clearance-util"
+              title="Open Breach Protocol to decrypt or replay the entry bio cipher"
+            >
+              BIO: ENCRYPTED · HACK
+            </button>
+            <button
+              id="btn-open-achievements"
+              type="button"
+              class="btn-terminal btn-clearance-util"
+              title="View hacker rank milestones and unlocked badges"
+            >
+              <span>ACHIEVEMENTS:</span>
+              <strong id="clearance-ach-count" style="color: var(--hacker-green);">0/6</strong>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Module Viewport: Independent Cyber-Noir CRT Monitors -->
+    <main id="main-workspace" class="main-workspace">
+
+      <!-- MONITOR 1: MY VIDEOGAMES -->
+      <section id="module-spark" class="module-panel module-chassis" aria-label="My Videogames">
+        <div class="monitor-top-crown module-crown" aria-hidden="true">
+          <span class="monitor-unit-brand">UNIT 02 // MY VIDEOGAMES</span>
+          <span class="monitor-crown-right">
+            <span id="spark-chassis-slot" class="monitor-plate monitor-plate-accent">SLOT 01</span>
+            <span class="monitor-power-dot"></span>
+          </span>
+        </div>
+
+        <div class="monitor-crt-cavity module-crt-cavity">
+          <div class="module-monitor">
+            <!-- Cyber-Noir Monitor Bezel & CRT Glass Overlays (non-interactive) -->
+            <div class="module-phosphor-glow" aria-hidden="true"></div>
+            <div class="crt-scanlines module-scanlines" aria-hidden="true"></div>
+            <div class="module-scan-sweep" aria-hidden="true"></div>
+            <div class="module-crt-glass" aria-hidden="true"></div>
+            <div class="module-bezel-corners" aria-hidden="true"></div>
+
+            <div class="module-terminal-window">
+              <div class="module-topbar">
+                <div class="module-title-group">
+                  <span class="font-heading" style="font-size: 14px; font-weight: 800; color: #fff;">MY VIDEOGAMES</span>
+                  <span aria-hidden="true" style="color: var(--crimson-text); font-weight: 700;">::</span>
+                  <span id="spark-active-game-title" class="font-mono" style="font-size: 13px; color: var(--hacker-green); font-weight: 700;">
+                    MISSION ASCEND
+                  </span>
+                </div>
+
+                <div class="module-controls">
+                  <button id="spark-btn-g1" type="button" class="btn-terminal active" aria-pressed="true">[1] Mission Ascend</button>
+                  <button id="spark-btn-g2" type="button" class="btn-terminal" aria-pressed="false">[2] Thalassophobia</button>
+                  <button id="spark-btn-g3" type="button" class="btn-terminal" aria-pressed="false">[3] Space Hunters</button>
+                  <button id="spark-btn-start" type="button" class="btn-terminal" style="border-color: var(--border-green); color: var(--hacker-green); font-weight: 700;">
+                    ▶ Jugar
+                  </button>
+                  <button id="spark-btn-reset" type="button" class="btn-terminal" style="color: var(--crimson-text); font-weight: 600;">
+                    ↻ Reset
+                  </button>
+                </div>
+              </div>
+
+              <div id="spark-canvas-wrapper" class="spark-viewport">
+                <canvas id="spark-canvas" aria-hidden="true"></canvas>
+
+                <!-- Showcase Launcher Overlay -->
+                <div id="spark-start-overlay" class="spark-start-overlay terminal-scroll">
+                  <div class="spark-launcher-panel">
+                    <div class="spark-launcher-head">
+                      <div class="spark-launcher-meta">
+                        <h2 id="spark-overlay-title" class="font-heading spark-overlay-title">
+                          MISSION ASCEND
+                        </h2>
+                        <p id="spark-overlay-desc" class="font-mono spark-overlay-desc">
+                          Lanza el streaming interactivo de Mission Ascend o prueba el receptor local de entradas.
+                        </p>
+                      </div>
+                      <span id="spark-overlay-code" class="font-mono spark-overlay-code">
+                        PROYECTO_01 // UNREAL_CPP
+                      </span>
+                    </div>
+
+                    <!-- 3 Game Showcase Cards (Primary Focus) -->
+                    <div class="stream-games-grid">
+                      <article id="spark-card-0" class="stream-game-card active">
+                        <button id="spark-card-select-0" type="button" class="card-select-btn" aria-pressed="true">
+                          <span class="card-meta-line"> GAME 01 · C++ and Blueprints · Endless Riser </span>
+                          <h3 class="card-title">Mission Ascend</h3>
+                          <p class="card-summary">Therapeutic endless riser where the patient evades obstacles while flying and their reaction times get recorded.</p>
+                          <span class="card-tech-list">·Regenerative Map and Obstacles, Endless Rising Mechanic</span>
+                        </button>
+                        <button id="spark-card-play-0" type="button" class="btn-hacker-green card-play-btn">
+                          ▶ Play Mission Ascend
+                        </button>
+                      </article>
+
+                      <article id="spark-card-1" class="stream-game-card">
+                        <button id="spark-card-select-1" type="button" class="card-select-btn" aria-pressed="false">
+                          <span class="card-meta-line">GAME 02 · C++ and Blueprints · Survival Horror Game </span>
+                          <h3 class="card-title">Thalassophobia</h3>
+                          <p class="card-summary"> Thalassophobia is a retro-inspired survival horror game set inside a destroyed underwater research facility that doubles as an aquarium. Solve puzzles, manage limited resources, and survive against horrifying creatures.</p>
+                          <span class="card-tech-list">· AI State Tree , Enemy AI's , Shooting Mechanics , Camera System.</span>
+                        </button>
+                        <button id="spark-card-play-1" type="button" class="btn-hacker-green card-play-btn">
+                          ▶ Play Thalassophobia
+                        </button>
+                      </article>
+
+                      <article id="spark-card-2" class="stream-game-card">
+                        <button id="spark-card-select-2" type="button" class="card-select-btn" aria-pressed="false">
+                          <span class="card-meta-line">GAME 03 · C++ and Blueprints · Top-Down Shooter</span>
+                          <h3 class="card-title">Space Hunters</h3>
+                          <p class="card-summary">Top-Down Shooter with enemy spawn waves.</p>
+                          <span class="card-tech-list">· Proyectiles Gameplay mechanics with linetraces and enemy spawn system.</span>
+                        </button>
+                        <button id="spark-card-play-2" type="button" class="btn-hacker-green card-play-btn">
+                          ▶ Play Space Hunters
+                        </button>
+                      </article>
+                    </div>
+
+                    <!-- Stream URL Configurator (Visible Below Cards) -->
+                    <div class="stream-config-bar">
+                      <div class="stream-config-label">
+                        <span>URL de streaming remoto (Pixel Streaming / WebGL)</span>
+                        <span id="stream-config-target" style="color: var(--hacker-green);">Juego activo: Mission Ascend</span>
+                      </div>
+                      <div class="stream-input-row">
+                        <label for="spark-stream-url-input" class="sr-only">URL de streaming para el juego seleccionado</label>
+                        <input
+                          id="spark-stream-url-input"
+                          type="text"
+                          inputmode="url"
+                          autocapitalize="off"
+                          autocomplete="url"
+                          autocorrect="off"
+                          spellcheck="false"
+                          class="stream-url-input"
+                          placeholder="https://tu-tunel.trycloudflare.com"
+                        />
+                        <button id="spark-save-url-btn" type="button" class="btn-terminal" style="border-color: var(--border-green); color: var(--hacker-green); font-weight: 700;">
+                          Guardar URL
+                        </button>
+                        <button id="spark-clear-url-btn" type="button" class="btn-terminal">
+                          Limpiar
+                        </button>
+                      </div>
+                      <div class="stream-config-foot">
+                        <div id="spark-url-feedback" class="font-mono stream-config-meta-txt" aria-live="polite">
+                          Pega la URL y pulsa Guardar o directamente "▶ Jugar" en cualquiera de los 3 juegos.
+                        </div>
+                        <p id="spark-game-hint" class="font-mono stream-config-meta-txt">
+                          Mission Ascend — Selecciona "Jugar" para abrir el reproductor con foco automático.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Active Stream Player -->
+                <div id="game-stream-player" class="stream-player-container" tabindex="0">
+                  <div class="stream-player-bar">
+                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap;">
+                      <span id="stream-active-title" class="font-heading" style="font-size: 13px; font-weight: 800; color: #fff;">
+                        MISSION ASCEND
+                      </span>
+                      <span id="stream-active-url-badge" class="font-mono hide-mobile" style="font-size: 12px; color: var(--text-muted); max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        RECEPTOR LOCAL + FICHA TÉCNICA
+                      </span>
+                      <span id="stream-focus-badge" class="font-mono" style="font-size: 11px; padding: 3px 8px; border-radius: 3px; border: 1px solid var(--border-green); color: var(--hacker-green); background: var(--hacker-green-subtle);">
+                        FOCO: TECLADO/RATÓN ACTIVO
+                      </span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <button id="stream-focus-btn" type="button" class="btn-terminal" style="border-color: var(--border-green); color: var(--hacker-green);">
+                        ⌖ Enfocar Input
+                      </button>
+                      <button id="stream-fullscreen-btn" type="button" class="btn-terminal">
+                        ⛶ Pantalla Completa
+                      </button>
+                      <button id="spark-btn-stop-session" type="button" class="btn-hacker-red" style="border-radius: 4px;">
+                        ■ Detener sesión
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="game-stream-viewport" class="stream-player-viewport" tabindex="0">
+                    <div id="stream-status-overlay" class="stream-status-overlay" role="status" aria-live="polite">
+                      <div class="stream-status-card">
+                        <div id="stream-status-title" class="font-heading" style="font-size: 15px; font-weight: 800; color: var(--hacker-green);">
+                          CONECTANDO CON EL STREAM...
+                        </div>
+                        <p id="stream-status-desc" class="font-mono" style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">
+                          Inicializando sesión remota...
+                        </p>
+                        <div id="stream-status-actions" style="display: none; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                          <button id="stream-retry-btn" type="button" class="btn-terminal" style="border-color: var(--border-green); color: var(--hacker-green);">
+                            ↻ Reintentar
+                          </button>
+                          <a id="stream-open-external" href="#" target="_blank" rel="noopener noreferrer" class="btn-terminal" style="border-color: var(--crimson-red); color: var(--crimson-text);">
+                            ↗ Abrir en pestaña nueva
+                          </a>
+                          <button id="stream-local-fallback-btn" type="button" class="btn-terminal">
+                            Usar receptor local
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <iframe
+                      id="game-stream-iframe"
+                      title="Reproductor interactivo de videojuegos"
+                      src="about:blank"
+                      tabindex="0"
+                      allow="autoplay; fullscreen; pointer-lock; gamepad; keyboard-map; microphone; camera; clipboard-read; clipboard-write"
+                      allowfullscreen
+                      style="width: 100%; height: 100%; border: 0; display: block; background: #0B0B0E;"
+                    ></iframe>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="monitor-console-deck module-console-deck" aria-hidden="true">
+          <span class="bezel-tri-bar">
+            <i class="tri-red"></i>
+            <i class="tri-green"></i>
+            <i class="tri-dim"></i>
+          </span>
+
+          <div class="deck-keyboard-cluster">
+            <div class="deck-keypad">
+              <div class="key-row key-row-fn">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="key-row key-row-main">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="key-row key-row-space">
+                <span class="key-mod"></span><span class="key-mod"></span><span class="key-spacebar"></span><span class="key-mod"></span><span class="key-mod"></span>
+              </div>
+            </div>
+          </div>
+
+          <span class="deck-signal-readout">
+            <span class="deck-dot deck-dot-green"></span>
+            <span>SIGNAL: <b id="spark-chassis-state">STANDBY</b></span>
+          </span>
+        </div>
+      </section>
+
+      <!-- MONITOR 2: TERMINAL SYSTEM -->
+      <section id="module-system" class="module-panel module-chassis hidden" aria-label="Terminal System">
+        <div class="monitor-top-crown module-crown" aria-hidden="true">
+          <span class="monitor-unit-brand">UNIT 03 // TERMINAL SYSTEM</span>
+          <span class="monitor-crown-right">
+            <span class="monitor-plate monitor-plate-accent">SHELL_IO</span>
+            <span class="monitor-power-dot"></span>
+          </span>
+        </div>
+
+        <div class="monitor-crt-cavity module-crt-cavity">
+          <div class="module-monitor">
+            <!-- Cyber-Noir Monitor Bezel & CRT Glass Overlays (non-interactive) -->
+            <div class="module-phosphor-glow" aria-hidden="true"></div>
+            <div class="crt-scanlines module-scanlines" aria-hidden="true"></div>
+            <div class="module-scan-sweep" aria-hidden="true"></div>
+            <div class="module-crt-glass" aria-hidden="true"></div>
+            <div class="module-bezel-corners" aria-hidden="true"></div>
+
+            <div class="module-terminal-window">
+              <div class="module-topbar">
+                <div class="module-title-group">
+                  <span class="font-heading" style="font-size: 14px; font-weight: 800; color: #fff;">TERMINAL SYSTEM</span>
+                  <span aria-hidden="true" style="color: var(--hacker-green);">::</span>
+                  <span class="font-mono" style="font-size: 12px; color: var(--hacker-green);">INTERACTIVE CONSOLE </span>
+                </div>
+
+                <div class="module-controls">
+                  <button type="button" class="btn-terminal" data-term-cmd="bio">bio</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="skills">skills</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="projects">projects</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="rank" style="color: var(--hacker-green);">rank</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="breach" style="color: var(--crimson-text);">breach</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="matrix" style="color: var(--hacker-green);">matrix</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="nmap" style="color: var(--crimson-text);">nmap</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="benchmark" style="color: var(--hacker-green);">bench</button>
+                  <button type="button" class="btn-terminal" data-term-cmd="clear" style="color: var(--text-muted);">clear</button>
+                </div>
+              </div>
+
+              <div class="system-split">
+                <div class="telemetry-strip">
+                  <div class="telemetry-card">
+                    <span class="telemetry-label">CORE FPS</span>
+                    <span id="sys-metric-fps" class="telemetry-value" style="color: var(--hacker-green);">60.0</span>
+                  </div>
+                  <div class="telemetry-card">
+                    <span class="telemetry-label">Session Time</span>
+                    <span id="sys-metric-time" class="telemetry-value" style="color: var(--crimson-text);">00:00:00</span>
+                  </div>
+                  <div class="telemetry-card">
+                    <span class="telemetry-label">ACTIONS</span>
+                    <span id="sys-metric-events" class="telemetry-value" style="color: var(--hacker-green);">0</span>
+                  </div>
+                  <div class="telemetry-card">
+                    <span class="telemetry-label">SPECIALIZATION</span>
+                    <span class="telemetry-value" style="font-size: 13px; color: var(--crimson-text);">C++ and Unreal Engine 5 Blueprints</span>
+                  </div>
+                </div>
+
+                <div class="terminal-console">
+                  <div id="terminal-output" class="terminal-scroll terminal-output" role="log" aria-live="polite" aria-label="Salida de la consola">
+                    <div style="color: var(--hacker-green); font-weight: 700;">[TERMINAL SYSTEM] CYBER-NOIR PROTOCOL INITIATED</div>
+                    <div style="color: var(--text-secondary);">Authenticated Profile : <strong style="color: #fff;">Christian Jiménez Machuca</strong> (Videogames Gameplay Programmer).</div>
+                    <div style="color: var(--crimson-text); margin: 4px 0 8px 0;"> Write <strong style="color: var(--hacker-green);">help</strong> to see commands or use buttons above.</div>
+                  </div>
+
+                  <form id="terminal-form" class="terminal-form">
+                    <label for="terminal-input" class="sr-only">Terminal Command</label>
+                    <span class="terminal-prompt" aria-hidden="true">cj-machuca@noir-terminal:~$</span>
+                    <input
+                      type="text"
+                      id="terminal-input"
+                      class="terminal-input"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="WRITE 'help', 'bio', 'skills', 'projects', 'spark 1'..."
+                    />
+                    <button type="submit" class="btn-terminal" style="border-color: var(--crimson-red); color: var(--hacker-green); font-weight: 700;">
+                      EXECUTE ↵
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="monitor-console-deck module-console-deck" aria-hidden="true">
+          <span class="bezel-tri-bar">
+            <i class="tri-red"></i>
+            <i class="tri-green"></i>
+            <i class="tri-dim"></i>
+          </span>
+
+          <div class="deck-keyboard-cluster">
+            <div class="deck-keypad">
+              <div class="key-row key-row-fn">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="key-row key-row-main">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="key-row key-row-space">
+                <span class="key-mod"></span><span class="key-mod"></span><span class="key-spacebar"></span><span class="key-mod"></span><span class="key-mod"></span>
+              </div>
+            </div>
+          </div>
+
+          <span class="deck-signal-readout">
+            <span class="deck-dot deck-dot-green"></span>
+            <span>SIGNAL: <b id="system-chassis-state">STANDBY</b></span>
+          </span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- NON-BLOCKING ACHIEVEMENT TOAST -->
+  <aside id="achievement-toast" class="achievement-toast" role="status" aria-live="polite">
+    <div class="achievement-toast-head">
+      <span class="achievement-toast-kicker">BADGE UNLOCKED</span>
+      <span id="achievement-toast-xp" class="achievement-toast-xp font-mono">+0 XP</span>
+    </div>
+    <strong id="achievement-toast-title" class="achievement-toast-title">Achievement</strong>
+    <p id="achievement-toast-desc" class="achievement-toast-desc">Description</p>
+  </aside>
+
+  <!-- ACHIEVEMENTS & RANK DRAWER MODAL -->
+  <div id="achievements-modal" class="achievements-modal" role="dialog" aria-modal="true" aria-labelledby="achievements-modal-title" aria-hidden="true">
+    <div class="achievements-modal-card">
+      <div class="achievements-modal-bar">
+        <span class="gatekeeper-terminal-title">tty2 // clearance-registry</span>
+        <button id="btn-close-achievements" type="button" class="btn-terminal btn-window-util" aria-label="Close Achievements dialog">
+          Close [ESC]
+        </button>
+      </div>
+      <div class="achievements-modal-body">
+        <div class="achievements-modal-head">
+          <div>
+            <h2 id="achievements-modal-title" class="font-heading" style="font-size: 16px; color: #fff; font-weight: 800;">
+              HACKER CLEARANCE &amp; BADGES
+            </h2>
+            <p id="modal-rank-summary" class="font-mono" style="font-size: 12px; color: var(--hacker-green); margin-top: 4px;">
+              LVL 1 SCRIPT KIDDIE · 0 XP · 0/6 UNLOCKED
+            </p>
+          </div>
+          <div class="achievements-modal-actions">
+            <button id="btn-modal-breach" type="button" class="btn-terminal" style="border-color: var(--border-green); color: var(--hacker-green); font-weight: 700;">
+              Replay Breach Matrix
+            </button>
+            <button id="btn-modal-reset-progress" type="button" class="btn-terminal" style="color: var(--crimson-text);">
+              Reset Rank &amp; Badges
+            </button>
+          </div>
+        </div>
+        <div id="achievements-list" class="achievements-list terminal-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 3: GATEKEEPER -->
+  <div id="layer-3-gatekeeper" role="dialog" aria-modal="true" aria-labelledby="gatekeeper-heading">
+    <div class="gatekeeper-chassis" id="gatekeeper-chassis">
+
+      <!-- Subtle Top Monitor Bezel Rim -->
+      <div class="monitor-top-crown" aria-hidden="true">
+        <span class="monitor-unit-brand">CYBER-NOIR // TERMINAL</span>
+        <span class="monitor-crown-right">
+          <span class="monitor-plate monitor-plate-accent">UNIT 01</span>
+          <span class="monitor-power-dot"></span>
+        </span>
+      </div>
+
+      <!-- Recessed CRT Screen Cavity -->
+      <div class="monitor-crt-cavity">
+        <div class="gatekeeper-box">
+          <!-- Sleek Cyber Bezel & CRT Screen Overlays (non-interactive) -->
+          <div class="gatekeeper-phosphor-glow" id="gatekeeper-phosphor-glow" aria-hidden="true"></div>
+          <div class="crt-scanlines gatekeeper-scanlines" aria-hidden="true"></div>
+          <div class="gatekeeper-scan-sweep" aria-hidden="true"></div>
+          <div class="gatekeeper-crt-glass" aria-hidden="true"></div>
+          <div class="gatekeeper-bezel-corners" aria-hidden="true"></div>
+
+          <!-- Centered Terminal Window Frame -->
+          <div class="gatekeeper-terminal-window">
+            <div class="gatekeeper-terminal-bar" aria-hidden="true">
+              <span class="gatekeeper-terminal-title">tty0 // breach-protocol-shell</span>
+              <span class="gatekeeper-terminal-glyphs">_ &nbsp; □ &nbsp; ×</span>
+            </div>
+
+            <div class="gatekeeper-terminal-body">
+              <div class="gatekeeper-header-block">
+                <div class="gatekeeper-kicker">[!] ACCESS VERIFICATION :: RESTRICTED TERMINAL</div>
+                <h2 id="gatekeeper-heading" class="gatekeeper-title">IDENTITY: UNKNOWN</h2>
+                <div id="gatekeeper-subtitle" class="gatekeeper-subtitle">// BREACH PROTOCOL · DECRYPT BIO //</div>
+              </div>
+
+              <div class="gatekeeper-bio">
+                <div class="gatekeeper-bio-label">
+                  <span>&gt;</span>
+                  <span id="gatekeeper-bio-label-text">ENCRYPTED_STREAM // MATCH 3-BYTE DAEMON TO DECODE</span>
+                  <span class="gatekeeper-cursor" aria-hidden="true"></span>
+                </div>
+                <div id="gatekeeper-cipher-display" class="gatekeeper-cipher-text" aria-live="polite"></div>
+              </div>
+
+              <!-- Breach Protocol Hex Matrix Console -->
+              <div id="breach-console" class="breach-console">
+                <div class="breach-console-head">
+                  <span id="breach-axis-badge" class="breach-axis-badge font-mono">SELECT FROM ROW 1</span>
+                  <button id="breach-reset-btn" type="button" class="btn-terminal breach-reset-btn" title="Generate a new solvable matrix (Key R)">
+                    ↻ Reset Matrix
+                  </button>
+                </div>
+
+                <div class="breach-workspace">
+                  <!-- Hex Matrix 4x4 -->
+                  <div class="breach-matrix-panel">
+                    <div class="breach-panel-label font-mono">CODE MATRIX (ALTERNATES ROW ↔ COL)</div>
+                    <div id="breach-matrix-grid" class="breach-matrix-grid" role="grid" aria-label="Breach Protocol Hex Matrix"></div>
+                  </div>
+
+                  <!-- Daemon Target + Buffer -->
+                  <div class="breach-daemon-panel">
+                    <div class="breach-panel-block">
+                      <div class="breach-panel-label font-mono">TARGET DAEMON: DECRYPT_BIO.EXE</div>
+                      <div id="breach-target-seq" class="breach-target-seq"></div>
+                    </div>
+
+                    <div class="breach-panel-block">
+                      <div class="breach-panel-label font-mono">EXPLOIT BUFFER (4 SLOTS)</div>
+                      <div id="breach-buffer-slots" class="breach-buffer-slots"></div>
+                    </div>
+
+                    <p class="breach-hint-copy font-mono">
+                      Pick a byte from the highlighted row, then alternate to the matching column to upload the 3-byte sequence.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Post-Decryption Calm Reading Actions (Shown only when solved) -->
+              <div id="breach-unlocked-panel" class="breach-unlocked-panel hidden">
+                <p class="breach-unlocked-note font-mono">
+                  Decryption complete. Take your time reading the profile above, then select where to enter:
+                </p>
+                <div class="breach-unlocked-actions">
+                  <button id="btn-enter-portfolio" type="button" class="btn-hacker-green clip-chamfer">
+                    Enter Portfolio →
+                  </button>
+                  <button id="btn-enter-games" type="button" class="btn-terminal">
+                    Launch My Videogames
+                  </button>
+                  <button id="btn-enter-terminal" type="button" class="btn-terminal">
+                    Open Terminal System
+                  </button>
+                  <button id="btn-replay-breach" type="button" class="btn-terminal">
+                    ↻ Replay Breach
+                  </button>
+                </div>
+              </div>
+
+              <div class="gatekeeper-actions">
+                <div class="gatekeeper-telemetry">
+                  <span>SYSTEM_CHARGE: <strong id="charge-percent-txt" style="color: var(--hacker-green);">0%</strong></span>
+                  <span id="charge-status-txt" style="color: var(--crimson-text);">STATUS: WAITING (ROW 1)</span>
+                </div>
+
+                <button id="btn-gatekeeper-skip" type="button" class="gatekeeper-skip-btn">
+                  SKIP WAIT →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Lower Monitor Chin -->
+      <div class="monitor-console-deck" aria-hidden="true">
+        <span class="bezel-tri-bar">
+          <i class="tri-red"></i>
+          <i class="tri-green"></i>
+          <i class="tri-dim"></i>
+        </span>
+
+        <div class="deck-keyboard-cluster">
+          <div class="deck-keypad">
+            <div class="key-row key-row-fn">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="key-row key-row-main">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="key-row key-row-space">
+              <span class="key-mod"></span><span class="key-mod"></span><span class="key-spacebar"></span><span class="key-mod"></span><span class="key-mod"></span>
+            </div>
+          </div>
+        </div>
+
+        <span class="deck-signal-readout">
+          <span class="deck-dot deck-dot-green"></span>
+          <span>SIGNAL: <b id="chassis-bus-state">STANDBY</b></span>
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
