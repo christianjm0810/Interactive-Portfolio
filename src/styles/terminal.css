@@ -10,11 +10,18 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+:root,
+html,
+body {
+  background-color: #0B0B0E;
+  background-color: var(--bg-void);
+}
+
 html,
 body {
   width: 100%;
+  min-height: 100%;
   height: 100%;
-  background-color: var(--bg-void);
   color: var(--text-secondary);
   font-family: var(--font-body);
   overflow: hidden;
@@ -178,12 +185,6 @@ a.btn-terminal,
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   transition: opacity 420ms var(--ease-out), visibility 420ms var(--ease-out);
-}
-
-html:has(body.gatekeeper-open),
-body.gatekeeper-open {
-  overflow: hidden !important;
-  height: 100dvh !important;
 }
 
 body.gatekeeper-open #layer-1-matrix {
@@ -2913,13 +2914,30 @@ body.gatekeeper-open #layer-1-matrix {
 
 /* Tablet Portrait, Mobile Portrait & Mobile/Tablet Landscape Responsive Rules */
 @media (max-width: 960px), (max-height: 720px) {
-  html,
+  html {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
   body {
     overflow-y: auto;
-    overflow-x: hidden;
+    overflow-x: clip;
     height: auto;
     min-height: 100dvh;
     overscroll-behavior-y: contain;
+  }
+
+  #layer-3-gatekeeper {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  #layer-3-gatekeeper.dismissed {
+    display: none;
   }
 
   .hide-tablet-portrait {
