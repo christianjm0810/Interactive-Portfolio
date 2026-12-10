@@ -13,6 +13,7 @@
 :root,
 html,
 body {
+  color-scheme: dark;
   background-color: #0B0B0E;
   background-color: var(--bg-void);
 }
@@ -2916,16 +2917,17 @@ body.gatekeeper-open #layer-1-matrix {
 @media (max-width: 960px), (max-height: 720px) {
   html {
     height: auto;
-    min-height: 100dvh;
-    overflow: visible;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 
   body {
-    overflow-y: auto;
-    overflow-x: clip;
+    overflow: visible;
     height: auto;
     min-height: 100dvh;
-    overscroll-behavior-y: contain;
+    width: 100%;
   }
 
   #layer-3-gatekeeper {
