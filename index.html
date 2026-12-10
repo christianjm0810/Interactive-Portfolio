@@ -90,6 +90,18 @@
 
           <div class="window-bar-right">
             <button
+              id="btn-toggle-profile"
+              type="button"
+              class="btn-terminal btn-window-util btn-profile-toggle"
+              aria-expanded="false"
+              aria-controls="workspace-identity-drawer"
+              title="Mostrar u ocultar perfil, bio y rangos"
+            >
+              <span aria-hidden="true">◉</span>
+              <span>Profile</span>
+            </button>
+
+            <button
               id="btn-audio-toggle"
               type="button"
               class="btn-terminal btn-window-util"
@@ -114,6 +126,8 @@
             <span class="gatekeeper-terminal-glyphs hide-mobile" aria-hidden="true">_ &nbsp; □ &nbsp; ×</span>
           </div>
         </header>
+
+        <div id="workspace-identity-drawer" class="workspace-identity-drawer">
 
         <div class="portfolio-identity-bar">
           <div class="brand-lockup">
@@ -185,6 +199,7 @@
               <strong id="clearance-ach-count" style="color: var(--hacker-green);">0/6</strong>
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -291,6 +306,19 @@
                           ▶ Play Space Hunters
                         </button>
                       </article>
+                    </div>
+
+                    <!-- Mobile Carousel Card Pager (Shown in mobile portrait & landscape) -->
+                    <div id="spark-landscape-pager" class="spark-landscape-pager" aria-label="Cambiar tarjeta de videojuego">
+                      <button id="spark-prev-card" type="button" class="btn-terminal spark-pager-btn" aria-label="Juego anterior">
+                        ‹ Prev
+                      </button>
+                      <span id="spark-pager-readout" class="font-mono spark-pager-readout">
+                        SLOT 01 / 03 · SWIPE
+                      </span>
+                      <button id="spark-next-card" type="button" class="btn-terminal spark-pager-btn" aria-label="Siguiente juego">
+                        Next ›
+                      </button>
                     </div>
 
                     <!-- Stream URL Configurator (Visible Below Cards) -->
@@ -493,14 +521,30 @@
                     <div style="color: var(--crimson-text); margin: 4px 0 8px 0;"> Write <strong style="color: var(--hacker-green);">help</strong> to see commands or use buttons above.</div>
                   </div>
 
+                  <div id="terminal-quick-keys" class="terminal-quick-keys" role="toolbar" aria-label="Teclas rápidas de terminal">
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-key="prev" aria-label="Comando anterior del historial">↑</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-key="next" aria-label="Comando siguiente del historial">↓</button>
+                    <button type="button" class="btn-terminal terminal-key-btn terminal-key-tab" data-term-key="tab" aria-label="Autocompletar comando">TAB ⇥</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="help">help</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="bio">bio</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="skills">skills</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="projects">projects</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="rank">rank</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="clear">clear</button>
+                  </div>
+
                   <form id="terminal-form" class="terminal-form">
                     <label for="terminal-input" class="sr-only">Terminal Command</label>
-                    <span class="terminal-prompt" aria-hidden="true">cj-machuca@noir-terminal:~$</span>
+                    <span class="terminal-prompt" aria-hidden="true">
+                      <span class="terminal-prompt-full">cj-machuca@noir-terminal:~$</span>
+                      <span class="terminal-prompt-short">~$</span>
+                    </span>
                     <input
                       type="text"
                       id="terminal-input"
                       class="terminal-input"
                       autocomplete="off"
+                      autocapitalize="off"
                       spellcheck="false"
                       placeholder="WRITE 'help', 'bio', 'skills', 'projects', 'spark 1'..."
                     />

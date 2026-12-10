@@ -995,7 +995,7 @@ a.btn-terminal,
   border: 1px solid var(--border-crimson);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-terminal-btn);
   min-height: 36px;
   max-width: 100%;
   min-width: 0;
@@ -1104,6 +1104,16 @@ a.btn-terminal,
   min-height: 32px;
   padding: 5px 10px;
   font-size: 11.5px;
+}
+
+.btn-profile-toggle {
+  display: none;
+  border-color: var(--border-green);
+  color: var(--hacker-green);
+}
+
+.workspace-identity-drawer {
+  display: block;
 }
 
 .portfolio-identity-bar {
@@ -1697,7 +1707,7 @@ a.btn-terminal,
   max-width: 100%;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: clamp(12px, 1vw, 15px);
+  font-size: var(--type-card-meta);
   line-height: 1.38;
   color: var(--crimson-text);
   font-weight: 700;
@@ -1711,7 +1721,7 @@ a.btn-terminal,
   max-width: 100%;
   text-align: center;
   font-family: var(--font-heading);
-  font-size: clamp(18px, 1.9vw, 29px);
+  font-size: var(--type-card-title);
   line-height: 1.2;
   color: #fff;
   font-weight: 800;
@@ -1724,10 +1734,10 @@ a.btn-terminal,
   width: 100%;
   text-align: center;
   margin-inline: auto;
-  font-size: clamp(14.5px, 1.22vw, 17.5px);
+  font-size: var(--type-card-body);
   line-height: 1.48;
   color: var(--text-primary);
-  max-width: min(34ch, 100%);
+  max-width: min(36ch, 100%);
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
@@ -1737,10 +1747,10 @@ a.btn-terminal,
   text-align: center;
   margin-inline: auto;
   font-family: var(--font-mono);
-  font-size: clamp(13px, 1.05vw, 15.5px);
+  font-size: var(--type-card-tech);
   color: var(--text-secondary);
   line-height: 1.42;
-  max-width: min(36ch, 100%);
+  max-width: min(38ch, 100%);
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
@@ -1766,12 +1776,39 @@ a.btn-terminal,
   flex-shrink: 0;
   min-height: 44px;
   padding: 10px 14px;
-  font-size: clamp(12px, 1.02vw, 15px);
+  font-size: clamp(12.5px, 1.02vw, 15px);
   letter-spacing: clamp(0.04em, 0.08vw, 0.09em);
   white-space: normal;
   text-align: center;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+
+.spark-landscape-pager {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.spark-pager-readout {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--hacker-green);
+  text-align: center;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.spark-pager-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  border-color: var(--border-green);
+  color: var(--hacker-green);
 }
 
 /* Visible Stream URL Configurator (Below Cards) */
@@ -2023,7 +2060,7 @@ a.btn-terminal,
   flex-direction: column;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: clamp(13.5px, 1.08vw, 15px);
+  font-size: var(--type-terminal-log);
   position: relative;
   min-height: 0;
 }
@@ -2041,6 +2078,43 @@ a.btn-terminal,
   z-index: 2;
 }
 
+.terminal-quick-keys {
+  display: none;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border-muted);
+  background: rgba(14, 14, 21, 0.96);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.terminal-quick-keys::-webkit-scrollbar {
+  display: none;
+}
+
+.terminal-key-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+.terminal-key-tab {
+  border-color: var(--border-green);
+  color: var(--hacker-green);
+}
+
 .terminal-form {
   display: flex;
   align-items: center;
@@ -2055,6 +2129,11 @@ a.btn-terminal,
   color: var(--crimson-text);
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.terminal-prompt-short {
+  display: none;
 }
 
 .terminal-input {
@@ -2937,14 +3016,33 @@ a.btn-terminal,
     overflow-wrap: anywhere;
   }
 
+  .module-console-deck {
+    padding: 4px 10px;
+  }
+
+  /* Keep a compact glowing cyberdeck keypad chin on mobile portrait for CRT silhouette */
   .module-console-deck .deck-keyboard-cluster {
+    display: flex;
+    max-width: 150px;
+    padding: 3px 6px;
+  }
+
+  .module-console-deck .key-row-fn {
     display: none;
+  }
+
+  .module-console-deck .key-row span {
+    height: 4px;
   }
 
   .module-terminal-window {
     overflow-x: clip;
     overflow-y: visible;
     min-width: 0;
+  }
+
+  .terminal-quick-keys {
+    display: flex;
   }
 
   .spark-viewport {
@@ -3024,7 +3122,7 @@ a.btn-terminal,
   }
 
   .terminal-console {
-    min-height: clamp(240px, 46dvh, 420px);
+    min-height: clamp(250px, 48dvh, 440px);
   }
 
   .achievements-list {
@@ -3054,6 +3152,75 @@ a.btn-terminal,
   }
 }
 
+/* Mobile Portrait Carousel & Collapsible Profile Drawer (<= 767px keeps 768px tablets intact) */
+@media (max-width: 767px) {
+  .workspace-top-crown {
+    display: none;
+  }
+
+  #layer-1-matrix,
+  #layer-1-matrix.workspace-chassis {
+    padding:
+      max(6px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+
+  .workspace-header-crt {
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  .btn-profile-toggle {
+    display: inline-flex;
+  }
+
+  .workspace-identity-drawer {
+    display: none;
+    border-top: 1px solid var(--border-crimson);
+  }
+
+  .workspace-header-crt.is-profile-open .workspace-identity-drawer {
+    display: block;
+  }
+
+  .stream-games-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 10px;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .stream-games-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stream-game-card {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .spark-landscape-pager {
+    display: flex;
+  }
+}
+
 @media (max-width: 768px) {
   .hide-mobile {
     display: none !important;
@@ -3073,12 +3240,16 @@ a.btn-terminal,
   }
 
   .portfolio-window-bar {
-    padding: 8px 10px;
-    gap: 8px;
+    padding: 6px 8px;
+    gap: 6px;
   }
 
   .window-bar-left {
     flex: 1 1 auto;
+  }
+
+  .window-bar-right {
+    gap: 6px;
   }
 
   .header-nav {
@@ -3092,7 +3263,7 @@ a.btn-terminal,
   .header-nav .window-tab {
     width: 100%;
     min-width: 0;
-    padding: 8px 6px;
+    padding: 6px;
     font-size: 11px;
     white-space: normal;
     text-align: center;
@@ -3110,8 +3281,12 @@ a.btn-terminal,
     flex-basis: 100%;
   }
 
-  .terminal-prompt {
+  .terminal-prompt-full {
     display: none;
+  }
+
+  .terminal-prompt-short {
+    display: inline;
   }
 
   .pitch-inline {
@@ -3165,8 +3340,18 @@ a.btn-terminal,
     border-radius: 6px;
   }
 
-  .deck-keyboard-cluster {
+  .gatekeeper-chassis .deck-keyboard-cluster {
+    display: flex;
+    max-width: 140px;
+    padding: 3px 6px;
+  }
+
+  .gatekeeper-chassis .key-row-fn {
     display: none;
+  }
+
+  .gatekeeper-chassis .key-row span {
+    height: 4px;
   }
 
   .gatekeeper-box {
@@ -3180,7 +3365,7 @@ a.btn-terminal,
   }
 
   .gatekeeper-bio {
-    font-size: 13px;
+    font-size: 13.5px;
     line-height: 1.6;
     padding: 14px 12px;
     overscroll-behavior: contain;
@@ -3202,6 +3387,17 @@ a.btn-terminal,
 
 /* Smartphone Portrait Layout Optimization */
 @media (max-width: 600px) {
+  .gatekeeper-terminal-title {
+    max-width: 132px;
+    font-size: 11px;
+  }
+
+  .btn-terminal.btn-window-util {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
   .portfolio-identity-bar {
     padding: 8px 10px;
     gap: 8px;
@@ -3214,7 +3410,7 @@ a.btn-terminal,
   }
 
   .brand-name {
-    font-size: 14.5px;
+    font-size: clamp(14.5px, 4.1vw, 17px);
   }
 
   .pitch-actions {
@@ -3230,9 +3426,34 @@ a.btn-terminal,
     text-align: center;
   }
 
+  .module-chassis {
+    padding: 6px;
+    gap: 5px;
+  }
+
+  .module-crown {
+    padding: 2px 8px;
+    font-size: 9.5px;
+  }
+
+  .module-monitor {
+    padding: 6px;
+    border-width: 2px;
+  }
+
+  .module-console-deck {
+    padding: 3px 8px;
+    min-height: 22px;
+  }
+
+  .module-console-deck .deck-keyboard-cluster {
+    max-width: 116px;
+    padding: 2px 5px;
+  }
+
   .module-topbar {
-    padding: 7px 10px;
-    gap: 6px;
+    padding: 6px 8px;
+    gap: 5px;
   }
 
   /* Horizontal snap-scrollable quick-action bar so phones keep screen real estate */
@@ -3244,8 +3465,8 @@ a.btn-terminal,
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: 2px;
-    gap: 6px;
+    padding-bottom: 1px;
+    gap: 5px;
   }
 
   .module-controls::-webkit-scrollbar {
@@ -3256,6 +3477,14 @@ a.btn-terminal,
     flex: 0 0 auto;
     scroll-snap-align: start;
     white-space: nowrap;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  /* On portrait phones, Terminal quick commands live in the thumb quick-key dock */
+  #module-system .module-controls {
+    display: none;
   }
 
   .spark-start-overlay {
@@ -3263,51 +3492,87 @@ a.btn-terminal,
   }
 
   .spark-launcher-panel {
-    padding: 10px;
-    gap: 12px;
+    padding: 8px;
+    gap: 8px;
   }
 
   .spark-launcher-head {
-    padding-bottom: 8px;
-    gap: 6px 10px;
+    padding-bottom: 5px;
+    gap: 4px 8px;
+  }
+
+  .spark-overlay-desc {
+    display: none;
   }
 
   .spark-overlay-code {
-    font-size: 11px;
-    padding: 4px 8px;
+    font-size: 10.5px;
+    padding: 3px 7px;
   }
 
   .stream-game-card {
-    padding: var(--mobile-card-pad);
-    gap: 10px;
+    padding: 12px 11px;
+    gap: 8px;
   }
 
   .card-select-btn {
-    padding: 4px 2px;
+    padding: 2px;
+    gap: 6px;
   }
 
   .card-meta-line {
-    font-size: 11.5px;
+    font-size: clamp(11.5px, 3.1vw, 13px);
   }
 
   .card-title {
-    font-size: clamp(17px, 5vw, 21px);
+    font-size: clamp(19px, 5.4vw, 24px);
   }
 
   .card-summary {
-    font-size: 14.5px;
-    line-height: 1.45;
+    font-size: clamp(13.5px, 3.7vw, 15.5px);
+    line-height: 1.44;
   }
 
   .card-tech-list {
-    font-size: 12.5px;
-    line-height: 1.4;
+    font-size: clamp(12px, 3.3vw, 13.5px);
+    line-height: 1.38;
   }
 
   .card-play-btn {
-    padding: 10px;
-    font-size: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
     letter-spacing: 0.04em;
+  }
+
+  .stream-config-bar {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  #spark-game-hint {
+    display: none;
+  }
+
+  .telemetry-strip {
+    padding: 5px 6px;
+    gap: 5px;
+  }
+
+  .telemetry-card {
+    padding: 5px 7px;
+    gap: 1px;
+  }
+
+  .telemetry-label {
+    font-size: 10px;
+  }
+
+  .telemetry-value {
+    font-size: 12px;
+  }
+
+  .terminal-console {
+    min-height: clamp(235px, 48dvh, 420px);
   }
 
   .stream-player-bar > div:last-child {
@@ -3323,11 +3588,11 @@ a.btn-terminal,
 
   .terminal-output {
     padding: 10px 12px;
-    font-size: 13px;
+    font-size: clamp(13.5px, 3.6vw, 15px);
   }
 
   .terminal-form {
-    padding: 8px 10px;
+    padding: 6px 8px;
     gap: 6px;
   }
 
@@ -3409,6 +3674,10 @@ a.btn-terminal,
     flex: 1 1 0;
     white-space: normal;
   }
+
+  #audio-label {
+    display: none;
+  }
 }
 
 @media (max-width: 380px) {
@@ -3418,12 +3687,12 @@ a.btn-terminal,
 
   .header-nav .window-tab {
     font-size: 10.5px;
-    padding: 8px 4px;
+    padding: 6px 4px;
     letter-spacing: 0.02em;
   }
 
-  .telemetry-strip {
-    grid-template-columns: 1fr;
+  .gatekeeper-terminal-title {
+    max-width: 100px;
   }
 }
 
@@ -3465,20 +3734,100 @@ a.btn-terminal,
   }
 }
 
-/* Smartphone Landscape Containment (widths 568px-960px & heights <= 540px) */
+/* Smartphone Landscape Terminal Shell: Slim tty1 + Full-Screen Cards & Quick-Key Console */
 @media (max-height: 540px) {
-  .monitor-console-deck {
+  #layer-1-matrix,
+  #layer-1-matrix.workspace-chassis {
+    padding:
+      max(4px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    gap: 5px;
+  }
+
+  /* Slim single-row tty1 bar + toggleable Profile drawer (< 15% height cap) */
+  .workspace-top-crown {
     display: none;
   }
 
-  .workspace-top-crown {
-    padding: 2px 8px;
+  .workspace-header-crt {
+    padding: 3px;
+    border-radius: 8px;
   }
 
-  .portfolio-window-bar,
+  .portfolio-shell-header {
+    border-width: 2px;
+  }
+
+  .portfolio-window-bar {
+    flex-wrap: nowrap;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .window-bar-left {
+    flex: 0 1 auto;
+  }
+
+  .gatekeeper-terminal-title {
+    font-size: 10.5px;
+    max-width: 96px;
+  }
+
+  #btn-export-html,
+  .gatekeeper-terminal-glyphs {
+    display: none !important;
+  }
+
+  .header-nav {
+    order: 0;
+    width: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .header-nav .window-tab {
+    width: auto;
+    flex: 0 1 auto;
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .window-bar-right {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .btn-profile-toggle {
+    display: inline-flex;
+  }
+
+  .btn-terminal.btn-window-util {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+  }
+
+  .workspace-identity-drawer {
+    display: none;
+    border-top: 1px solid var(--border-crimson);
+  }
+
+  .workspace-header-crt.is-profile-open .workspace-identity-drawer {
+    display: block;
+  }
+
   .portfolio-identity-bar,
   .portfolio-clearance-bar {
-    padding: 6px 10px;
+    padding: 8px 10px;
     gap: 6px 10px;
   }
 
@@ -3492,67 +3841,221 @@ a.btn-terminal,
     font-size: 14px;
   }
 
-  .header-nav .window-tab {
-    white-space: normal;
-    line-height: 1.2;
-    padding: 6px 8px;
+  /* Preserve sleek hardware CRT monitor frame + ultra-thin bottom status chin */
+  .module-chassis {
+    padding: 5px;
+    gap: 4px;
+  }
+
+  .module-crown {
+    padding: 2px 8px;
+    font-size: 9.5px;
+  }
+
+  .module-monitor {
+    padding: 5px;
+    border-width: 2px;
+  }
+
+  .module-console-deck {
+    display: flex;
+    padding: 3px 10px;
+    min-height: 20px;
+  }
+
+  .module-console-deck .deck-keyboard-cluster {
+    display: none;
+  }
+
+  .module-topbar {
+    padding: 5px 10px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .module-title-group {
+    flex-shrink: 0;
+  }
+
+  .module-controls {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .module-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .module-controls .btn-terminal {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 10px;
     font-size: 11px;
+    white-space: nowrap;
   }
 
-  .stream-games-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    grid-auto-rows: auto;
-    gap: 10px;
+  #module-system .module-controls {
+    display: none;
   }
 
-  .stream-game-card:last-child:nth-child(odd) {
-    grid-column: auto;
+  .spark-start-overlay {
+    padding: 4px;
   }
 
-  .stream-game-card {
-    padding: 12px 10px;
+  .spark-launcher-panel {
+    padding: 8px 10px;
     gap: 8px;
   }
 
-  .card-title {
-    font-size: clamp(16px, 2.6vw, 20px);
+  .spark-launcher-head {
+    padding-bottom: 5px;
+    gap: 4px 10px;
   }
 
-  .card-summary {
-    font-size: 13.5px;
-    line-height: 1.4;
+  .spark-overlay-title {
+    font-size: 15px;
   }
 
-  .card-tech-list {
+  .spark-overlay-desc {
     font-size: 12px;
   }
 
-  .card-play-btn {
-    padding: 9px 10px;
-    font-size: 11.5px;
-    letter-spacing: 0.04em;
+  /* Full-Screen Horizontal Snap Carousel Cards in Landscape */
+  .stream-games-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 10px;
+    width: 100%;
   }
 
+  .stream-games-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stream-game-card {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(150px, 0.85fr);
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    min-height: clamp(178px, 56dvh, 250px);
+    text-align: left;
+  }
+
+  .card-select-btn {
+    align-items: flex-start;
+    text-align: left;
+    gap: 6px;
+    padding: 2px;
+  }
+
+  .card-meta-line,
+  .card-title,
+  .card-summary,
+  .card-tech-list {
+    text-align: left;
+    margin-inline: 0;
+  }
+
+  .card-title {
+    font-size: clamp(19px, 3vw, 24px);
+  }
+
+  .card-summary {
+    font-size: clamp(13.5px, 1.9vw, 15px);
+    line-height: 1.42;
+    max-width: 100%;
+  }
+
+  .card-tech-list {
+    font-size: clamp(12px, 1.6vw, 13.5px);
+    max-width: 100%;
+  }
+
+  .card-play-btn {
+    align-self: center;
+    min-height: 52px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .spark-landscape-pager {
+    display: flex;
+  }
+
+  /* Compact 1-row Telemetry + Quick-Keys + Visible Short Prompt in Landscape Terminal */
   .telemetry-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 6px 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 5px 8px;
     gap: 6px;
   }
 
   .telemetry-card {
     flex-direction: column;
     align-items: flex-start;
-    padding: 6px 8px;
-    gap: 2px;
+    padding: 4px 7px;
+    gap: 1px;
+  }
+
+  .telemetry-label {
+    font-size: 10px;
   }
 
   .telemetry-value {
     text-align: left;
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .terminal-console {
-    min-height: 220px;
+    min-height: clamp(190px, 54dvh, 280px);
+    font-size: 13.5px;
+  }
+
+  .terminal-output {
+    padding: 8px 12px;
+    line-height: 1.5;
+  }
+
+  .terminal-quick-keys {
+    display: flex;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .terminal-key-btn {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+
+  .terminal-prompt-full {
+    display: none;
+  }
+
+  .terminal-prompt-short {
+    display: inline;
+  }
+
+  .terminal-form {
+    padding: 5px 8px;
+    gap: 6px;
   }
 
   .stream-player-bar {
@@ -3603,3 +4106,11 @@ a.btn-terminal,
     padding: 10px 14px;
   }
 }
+
+@media (max-height: 540px) and (max-width: 660px) {
+  .window-bar-left,
+  #audio-label {
+    display: none;
+  }
+}
+

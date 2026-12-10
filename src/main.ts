@@ -98,6 +98,79 @@ let reopenBreachProtocol: (() => void) | null = null;
 const terminalExec = createTerminalExecutor(sparkEngine, switchMainModule, () => reopenBreachProtocol?.());
 const terminalHistory: string[] = [];
 let terminalHistoryIdx = -1;
+const TERMINAL_COMMANDS = [
+  'help',
+  'bio',
+  'skills',
+  'projects',
+  'rank',
+  'achievements',
+  'breach',
+  'matrix',
+  'nmap',
+  'benchmark',
+  'spark 1',
+  'spark 2',
+  'spark 3',
+  'contact',
+  'clear'
+];
+let tabMatches: string[] = [];
+let tabMatchIdx = -1;
+
+function resetTabCompletion(): void {
+  tabMatches = [];
+  tabMatchIdx = -1;
+}
+
+function navigateTerminalHistory(direction: 'up' | 'down'): void {
+  const input = document.getElementById('terminal-input') as HTMLInputElement | null;
+  if (!input) return;
+  audioEngine.playClick();
+  if (terminalHistory.length === 0) {
+    input.focus();
+    return;
+  }
+  resetTabCompletion();
+  if (direction === 'up') {
+    terminalHistoryIdx = Math.max(0, terminalHistoryIdx === -1 ? terminalHistory.length - 1 : terminalHistoryIdx - 1);
+    input.value = terminalHistory[terminalHistoryIdx] ?? '';
+  } else {
+    if (terminalHistoryIdx < terminalHistory.length - 1 && terminalHistoryIdx !== -1) {
+      terminalHistoryIdx++;
+      input.value = terminalHistory[terminalHistoryIdx] ?? '';
+    } else {
+      terminalHistoryIdx = terminalHistory.length;
+      input.value = '';
+    }
+  }
+  input.focus();
+  const len = input.value.length;
+  input.setSelectionRange(len, len);
+}
+
+function autocompleteTerminalInput(): void {
+  const input = document.getElementById('terminal-input') as HTMLInputElement | null;
+  if (!input) return;
+  audioEngine.playClick();
+
+  const raw = input.value.trim().toLowerCase();
+  if (tabMatches.length === 0) {
+    tabMatches = raw
+      ? TERMINAL_COMMANDS.filter((c) => c.startsWith(raw))
+      : [...TERMINAL_COMMANDS];
+    tabMatchIdx = 0;
+  } else {
+    tabMatchIdx = (tabMatchIdx + 1) % tabMatches.length;
+  }
+
+  if (tabMatches.length > 0) {
+    input.value = tabMatches[tabMatchIdx] ?? '';
+  }
+  input.focus();
+  const len = input.value.length;
+  input.setSelectionRange(len, len);
+}
 
 function handleTerminalSubmit(e: SubmitEvent): void {
   e.preventDefault();
@@ -110,27 +183,27 @@ function handleTerminalSubmit(e: SubmitEvent): void {
       if (terminalHistory.length > 50) terminalHistory.shift();
     }
     terminalHistoryIdx = terminalHistory.length;
+    resetTabCompletion();
     terminalExec(val);
     input.value = '';
   }
 }
 
-document.getElementById('terminal-input')?.addEventListener('keydown', (e) => {
-  const input = e.currentTarget as HTMLInputElement;
+const terminalInputEl = document.getElementById('terminal-input') as HTMLInputElement | null;
+terminalInputEl?.addEventListener('input', resetTabCompletion);
+terminalInputEl?.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    autocompleteTerminalInput();
+    return;
+  }
   if (terminalHistory.length === 0) return;
   if (e.key === 'ArrowUp') {
     e.preventDefault();
-    terminalHistoryIdx = Math.max(0, terminalHistoryIdx === -1 ? terminalHistory.length - 1 : terminalHistoryIdx - 1);
-    input.value = terminalHistory[terminalHistoryIdx] ?? '';
+    navigateTerminalHistory('up');
   } else if (e.key === 'ArrowDown') {
     e.preventDefault();
-    if (terminalHistoryIdx < terminalHistory.length - 1) {
-      terminalHistoryIdx++;
-      input.value = terminalHistory[terminalHistoryIdx] ?? '';
-    } else {
-      terminalHistoryIdx = terminalHistory.length;
-      input.value = '';
-    }
+    navigateTerminalHistory('down');
   }
 });
 
@@ -141,9 +214,39 @@ document.getElementById('tab-dual')?.addEventListener('click', () => switchMainM
 document.getElementById('btn-audio-toggle')?.addEventListener('click', () => audioEngine.toggleMute());
 document.getElementById('btn-export-html')?.addEventListener('click', () => void exportSingleFileSelf());
 
+// Mobile landscape collapsible Profile / Clearance drawer
+const headerCrtEl = document.querySelector<HTMLElement>('.workspace-header-crt');
+const toggleProfileBtn = document.getElementById('btn-toggle-profile');
+function setProfileDrawerOpen(open: boolean): void {
+  if (!headerCrtEl || !toggleProfileBtn) return;
+  headerCrtEl.classList.toggle('is-profile-open', open);
+  toggleProfileBtn.classList.toggle('active', open);
+  toggleProfileBtn.setAttribute('aria-expanded', String(open));
+}
+toggleProfileBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  audioEngine.playClick();
+  const next = !headerCrtEl?.classList.contains('is-profile-open');
+  setProfileDrawerOpen(next);
+});
+document.addEventListener('click', (e) => {
+  if (!headerCrtEl?.classList.contains('is-profile-open')) return;
+  if (!headerCrtEl.contains(e.target as Node)) {
+    setProfileDrawerOpen(false);
+  }
+});
+
 document.getElementById('spark-btn-g1')?.addEventListener('click', () => sparkEngine.setGame(0));
 document.getElementById('spark-btn-g2')?.addEventListener('click', () => sparkEngine.setGame(1));
 document.getElementById('spark-btn-g3')?.addEventListener('click', () => sparkEngine.setGame(2));
+document.getElementById('spark-prev-card')?.addEventListener('click', () => {
+  const total = sparkEngine.sections.length;
+  sparkEngine.setGame((sparkEngine.currentGame + total - 1) % total);
+});
+document.getElementById('spark-next-card')?.addEventListener('click', () => {
+  const total = sparkEngine.sections.length;
+  sparkEngine.setGame((sparkEngine.currentGame + 1) % total);
+});
 document.getElementById('spark-btn-start')?.addEventListener('click', () => sparkEngine.toggleCurrentGamePlay());
 document.getElementById('spark-btn-reset')?.addEventListener('click', () => sparkEngine.restartCurrentGame());
 
@@ -175,6 +278,15 @@ document.querySelectorAll<HTMLButtonElement>('[data-term-cmd]').forEach((btn) =>
   });
 });
 
+document.querySelectorAll<HTMLButtonElement>('[data-term-key]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const action = btn.dataset.termKey;
+    if (action === 'prev') navigateTerminalHistory('up');
+    else if (action === 'next') navigateTerminalHistory('down');
+    else if (action === 'tab') autocompleteTerminalInput();
+  });
+});
+
 document.getElementById('terminal-form')?.addEventListener('submit', (e) => handleTerminalSubmit(e as SubmitEvent));
 
 // Keep focused text inputs comfortably visible when mobile virtual keyboards open
@@ -189,8 +301,12 @@ document.getElementById('terminal-form')?.addEventListener('submit', (e) => hand
   });
 });
 
-// Global keyboard shortcuts: M to mute/unmute, Escape to close modal or exit active game session
+// Global keyboard shortcuts: M to mute/unmute, Escape to close modal/drawer or exit active game session
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && headerCrtEl?.classList.contains('is-profile-open')) {
+    setProfileDrawerOpen(false);
+    return;
+  }
   const modal = document.getElementById('achievements-modal');
   if (e.key === 'Escape' && modal?.classList.contains('open')) {
     e.preventDefault();

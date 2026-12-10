@@ -63,4 +63,12 @@
   --mobile-btn-font: 12px;
   --mobile-card-pad: 14px 12px;
   --mobile-shell-pad: 8px;
+
+  /* Fluid Multi-Format Typography & Space Tokens */
+  --type-card-title: clamp(19px, 1.6vw + 0.55rem, 29px);
+  --type-card-body: clamp(14.5px, 0.55vw + 0.72rem, 17.5px);
+  --type-card-meta: clamp(12px, 0.45vw + 0.6rem, 14.5px);
+  --type-card-tech: clamp(12.5px, 0.45vw + 0.62rem, 15.5px);
+  --type-terminal-log: clamp(13.5px, 0.45vw + 0.64rem, 15.5px);
+  --type-terminal-btn: clamp(11.5px, 0.35vw + 0.54rem, 13px);
 }

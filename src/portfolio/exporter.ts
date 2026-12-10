@@ -47,6 +47,11 @@ export async function exportSingleFileSelf(): Promise<void> {
   clonedModal?.setAttribute('aria-hidden', 'true');
   const clonedToast = clone.querySelector('#achievement-toast');
   clonedToast?.classList.remove('visible');
+  const clonedHeaderCrt = clone.querySelector('.workspace-header-crt');
+  clonedHeaderCrt?.classList.remove('is-profile-open');
+  const clonedProfileBtn = clone.querySelector('#btn-toggle-profile');
+  clonedProfileBtn?.classList.remove('active');
+  clonedProfileBtn?.setAttribute('aria-expanded', 'false');
 
   // Remove Vite module script tags that cannot resolve when opened via file://
   clone.querySelectorAll('script[type="module"]').forEach((script) => script.remove());

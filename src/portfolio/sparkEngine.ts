@@ -15,6 +15,8 @@ export class SparkStreamEngine {
   public isPlaying: boolean[] = [false, false, false];
   private loadTimer: number | null = null;
   private isLoadingStream = false;
+  private carouselSyncTimer: number | null = null;
+  private ignoreCarouselSyncUntil = 0;
 
   constructor() {
     const canvas = document.getElementById('spark-canvas');
@@ -506,10 +508,13 @@ export class SparkStreamEngine {
     this.updateUIControls();
   }
 
-  public setGame(index: number): void {
+  public setGame(index: number, options?: { skipCarouselScroll?: boolean }): void {
     if (index < 0 || index >= this.sections.length) return;
     if (this.currentGame === index) {
       this.updateUIControls();
+      if (!options?.skipCarouselScroll) {
+        this.scrollActiveCardIntoView(index);
+      }
       return;
     }
     audioEngine.playClick();
@@ -522,6 +527,22 @@ export class SparkStreamEngine {
     progressionEngine.recordGameVisited(index);
 
     this.updateUIControls();
+    if (!options?.skipCarouselScroll) {
+      this.scrollActiveCardIntoView(index);
+    }
+  }
+
+  private scrollActiveCardIntoView(index: number): void {
+    const grid = document.querySelector<HTMLElement>('.stream-games-grid');
+    const card = document.getElementById(`spark-card-${index}`);
+    if (!grid || !card) return;
+    if (grid.scrollWidth <= grid.clientWidth + 4) return;
+
+    this.ignoreCarouselSyncUntil = performance.now() + 480;
+    const gridRect = grid.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const targetLeft = Math.max(0, grid.scrollLeft + (cardRect.left - gridRect.left));
+    grid.scrollTo({ left: targetLeft, behavior: 'smooth' });
   }
 
   public updateUIControls(): void {
@@ -540,6 +561,11 @@ export class SparkStreamEngine {
     if (titleEl && sec) titleEl.textContent = sec.title.toUpperCase();
     if (hintEl && sec) hintEl.textContent = sec.hint;
     if (configTargetEl && sec) configTargetEl.textContent = `Juego activo: ${sec.title}`;
+
+    const pagerReadout = document.getElementById('spark-pager-readout');
+    if (pagerReadout && sec) {
+      pagerReadout.textContent = `SLOT 0${this.currentGame + 1} / 0${this.sections.length} · ${sec.title.toUpperCase()}`;
+    }
 
     ['spark-btn-g1', 'spark-btn-g2', 'spark-btn-g3'].forEach((id, i) => {
       const btn = document.getElementById(id);
@@ -692,6 +718,40 @@ export class SparkStreamEngine {
     if (wrapper && typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => this.resize());
       ro.observe(wrapper);
+    }
+
+    const cardsGrid = document.querySelector<HTMLElement>('.stream-games-grid');
+    if (cardsGrid) {
+      cardsGrid.addEventListener(
+        'scroll',
+        () => {
+          if (performance.now() < this.ignoreCarouselSyncUntil) return;
+          if (cardsGrid.scrollWidth <= cardsGrid.clientWidth + 4) return;
+          if (this.carouselSyncTimer !== null) {
+            window.clearTimeout(this.carouselSyncTimer);
+          }
+          this.carouselSyncTimer = window.setTimeout(() => {
+            this.carouselSyncTimer = null;
+            if (cardsGrid.scrollWidth <= cardsGrid.clientWidth + 4) return;
+            const gridLeft = cardsGrid.getBoundingClientRect().left;
+            let nearestIdx = this.currentGame;
+            let bestDist = Number.POSITIVE_INFINITY;
+            this.sections.forEach((_, idx) => {
+              const cardEl = document.getElementById(`spark-card-${idx}`);
+              if (!cardEl) return;
+              const dist = Math.abs(cardEl.getBoundingClientRect().left - gridLeft);
+              if (dist < bestDist) {
+                bestDist = dist;
+                nearestIdx = idx;
+              }
+            });
+            if (nearestIdx !== this.currentGame) {
+              this.setGame(nearestIdx, { skipCarouselScroll: true });
+            }
+          }, 95);
+        },
+        { passive: true }
+      );
     }
 
     const urlInput = document.getElementById('spark-stream-url-input') as HTMLInputElement | null;
