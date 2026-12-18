@@ -5148,6 +5148,65 @@ body.gatekeeper-open #layer-1-matrix {
     padding: 9px 22px;
     font-size: clamp(11.5px, 0.85vw, 13px);
   }
+
+  /* Unlocked state: lock frame height to pre-decode box and center all content like the screenshot */
+  .gatekeeper-box.is-unlocked .gatekeeper-terminal-window {
+    height: var(--breach-locked-height, auto);
+    min-height: var(--breach-locked-height, auto);
+  }
+
+  .gatekeeper-box.is-unlocked .gatekeeper-terminal-body {
+    flex: 1 1 auto;
+    justify-content: center;
+    align-items: center;
+    padding: clamp(28px, 4.4vh, 56px) clamp(28px, 3vw, 46px) clamp(20px, 2.8vh, 34px);
+    gap: clamp(26px, 4.8vh, 54px);
+  }
+
+  .gatekeeper-box.is-unlocked .gatekeeper-header-block {
+    align-items: center;
+    text-align: center;
+  }
+
+  .gatekeeper-box.is-unlocked .gatekeeper-title {
+    font-size: clamp(26px, min(2.45vw, 4.1vh), 42px);
+    letter-spacing: 0.06em;
+  }
+
+  .gatekeeper-box.is-unlocked .gatekeeper-cipher-text {
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .gatekeeper-box.is-unlocked .breach-unlocked-panel {
+    width: 100%;
+    align-items: center;
+    text-align: center;
+    padding: clamp(18px, 2.4vh, 26px) clamp(20px, 2.2vw, 32px);
+    gap: 14px;
+  }
+
+  .gatekeeper-box.is-unlocked .breach-unlocked-note {
+    text-align: center;
+  }
+
+  .gatekeeper-box.is-unlocked .breach-unlocked-actions {
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .gatekeeper-box.is-unlocked .gatekeeper-actions {
+    padding: clamp(12px, 1.8vh, 20px) clamp(28px, 3vw, 46px) clamp(26px, 4vh, 48px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gatekeeper-box.is-unlocked .gatekeeper-telemetry {
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-around;
+    align-items: center;
+  }
 }
 
 /* ========================================================
@@ -5517,6 +5576,174 @@ body.gatekeeper-open #layer-1-matrix {
   }
 }
 
+/* Lightweight Terminal Gamification Motion (Compositor-Only, Zero Layout Change) */
+@keyframes terminalRespEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
+@keyframes terminalModuleEnter {
+  from {
+    opacity: 0.65;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
+.terminal-cmd-echo {
+  animation: terminalRespEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 
+.terminal-resp-block {
+  animation: terminalRespEnter 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.terminal-step-tag {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-hint-line {
+  color: var(--text-muted);
+  margin-top: 2px;
+  margin-bottom: 6px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  animation: terminalRespEnter 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.terminal-module-enter {
+  animation: terminalModuleEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-cmd-echo,
+  .terminal-resp-block,
+  .terminal-hint-line,
+  .terminal-module-enter {
+    animation: none;
+  }
+}
+
+/* Gatekeeper Decryption Reveal & Portfolio Entry Transitions (Compositor-Only, Zero Layout Change) */
+@keyframes gateUnlockBioReveal {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes breachPanelReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes breachActionEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes workspaceEnterFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.gatekeeper-title.is-unlock-text-fade,
+.gatekeeper-subtitle.is-unlock-text-fade {
+  animation: gateUnlockBioReveal 950ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.gatekeeper-bio.is-unlock-reveal {
+  animation: gateUnlockBioReveal 1050ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.gatekeeper-bio.is-unlock-reveal .cipher-decoded-full {
+  animation: gateUnlockBioReveal 1150ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.breach-console {
+  transition: opacity 680ms cubic-bezier(0.33, 1, 0.68, 1), border-color 320ms var(--ease-out);
+}
+
+.breach-console.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.breach-unlocked-panel.is-revealing {
+  animation: breachPanelReveal 950ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.breach-unlocked-panel.is-revealing .breach-unlocked-actions > button {
+  animation: breachActionEnter 780ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.breach-unlocked-panel.is-revealing .breach-unlocked-actions > button:nth-child(1) {
+  animation-delay: 120ms;
+}
+
+.breach-unlocked-panel.is-revealing .breach-unlocked-actions > button:nth-child(2) {
+  animation-delay: 210ms;
+}
+
+.breach-unlocked-panel.is-revealing .breach-unlocked-actions > button:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.breach-unlocked-panel.is-revealing .breach-unlocked-actions > button:nth-child(4) {
+  animation-delay: 390ms;
+}
+
+#layer-3-gatekeeper.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 920ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+#layer-1-matrix.workspace-entering {
+  animation: workspaceEnterFade 1050ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gatekeeper-title.is-unlock-text-fade,
+  .gatekeeper-subtitle.is-unlock-text-fade,
+  .gatekeeper-bio.is-unlock-reveal,
+  .gatekeeper-bio.is-unlock-reveal .cipher-decoded-full,
+  .breach-unlocked-panel.is-revealing,
+  .breach-unlocked-panel.is-revealing .breach-unlocked-actions > button,
+  #layer-1-matrix.workspace-entering {
+    animation: none;
+  }
+
+  .breach-console.is-exiting,
+  #layer-3-gatekeeper.is-exiting {
+    transition: none;
+  }
+}

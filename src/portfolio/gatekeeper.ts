@@ -120,15 +120,80 @@ export function initGatekeeper(
   let activeIndex = 0;
   let phase: BreachPhase = 'PLAYING';
   let hasEnteredWorkspace = false;
+  let isExitingGatekeeper = false;
+  let transitionTimers: number[] = [];
+  let decodeRafIds: number[] = [];
+  let transitionToken = 0;
+
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isDesktopRestoredLayout = () =>
+    window.matchMedia('(min-width: 1181px) and (min-height: 721px) and (hover: hover) and (pointer: fine)').matches;
+  const SCRAMBLE_CHARS = '0123456789ABCDEF#%$*+=';
+
+  function clearGateTransitions(): void {
+    transitionToken += 1;
+    for (const id of transitionTimers) window.clearTimeout(id);
+    transitionTimers = [];
+    for (const id of decodeRafIds) window.cancelAnimationFrame(id);
+    decodeRafIds = [];
+  }
+
+  function scheduleGateTimer(fn: () => void, ms: number): void {
+    const id = window.setTimeout(() => {
+      transitionTimers = transitionTimers.filter((t) => t !== id);
+      fn();
+    }, ms);
+    transitionTimers.push(id);
+  }
+
+  function decodeElementText(el: HTMLElement | null, finalText: string, durationMs = 420): void {
+    if (!el) return;
+    if (prefersReducedMotion() || finalText.length === 0) {
+      el.textContent = finalText;
+      return;
+    }
+    const token = transitionToken;
+    const start = performance.now();
+    const len = finalText.length;
+
+    const tick = (now: number) => {
+      if (token !== transitionToken || !el.isConnected) return;
+      const progress = Math.min(1, (now - start) / durationMs);
+      if (progress >= 1) {
+        el.textContent = finalText;
+        return;
+      }
+      const eased = 1 - Math.pow(1 - progress, 1.35);
+      const resolved = Math.floor(eased * len);
+      const step = Math.floor(now / 78);
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        const ch = finalText[i];
+        if (i < resolved || ch === ' ') {
+          out += ch;
+        } else {
+          out += SCRAMBLE_CHARS[(step + i * 7) % SCRAMBLE_CHARS.length];
+        }
+      }
+      el.textContent = out;
+      const rafId = window.requestAnimationFrame(tick);
+      decodeRafIds.push(rafId);
+    };
+
+    const first = window.requestAnimationFrame(tick);
+    decodeRafIds.push(first);
+  }
 
   const gate = document.getElementById('layer-3-gatekeeper');
   document.body.classList.toggle('gatekeeper-open', Boolean(gate && !gate.classList.contains('dismissed')));
   const chassis = document.getElementById('gatekeeper-chassis');
   const card = document.querySelector('#layer-3-gatekeeper .gatekeeper-box') as HTMLElement | null;
+  const terminalWindow = document.querySelector('#layer-3-gatekeeper .gatekeeper-terminal-window') as HTMLElement | null;
   const phosphorGlow = document.getElementById('gatekeeper-phosphor-glow');
   const headingEl = document.getElementById('gatekeeper-heading');
   const subtitleEl = document.getElementById('gatekeeper-subtitle');
   const bioLabelEl = document.getElementById('gatekeeper-bio-label-text');
+  const bioBoxEl = document.querySelector('#layer-3-gatekeeper .gatekeeper-bio') as HTMLElement | null;
   const cipherDisplay = document.getElementById('gatekeeper-cipher-display');
 
   const breachConsole = document.getElementById('breach-console');
@@ -281,7 +346,14 @@ export function initGatekeeper(
     targetBtn?.focus();
   }
 
-  function syncUiState(): void {
+  function restartClass(el: HTMLElement | null, className: string): void {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
+  }
+
+  function syncUiState(animateUnlock = false): void {
     const matched = computeSequenceMatchCount(buffer, puzzle.target);
     const pct = phase === 'DECRYPTED' ? 100 : Math.round((matched / puzzle.target.length) * 100);
 
@@ -320,8 +392,13 @@ export function initGatekeeper(
       }
       if (chassisBusTxt) chassisBusTxt.textContent = matched > 0 ? 'BREACHING' : 'LOCKED';
 
-      breachConsole?.classList.remove('hidden');
+      breachConsole?.classList.remove('hidden', 'is-exiting');
       unlockedPanel?.classList.add('hidden');
+      unlockedPanel?.classList.remove('is-revealing');
+      bioBoxEl?.classList.remove('is-unlock-reveal');
+      headingEl?.classList.remove('is-unlock-text-fade');
+      subtitleEl?.classList.remove('is-unlock-text-fade');
+      terminalWindow?.style.removeProperty('--breach-locked-height');
       skipBtn?.classList.remove('hidden');
     } else if (phase === 'FAILED') {
       if (axisBadge) {
@@ -335,22 +412,65 @@ export function initGatekeeper(
       }
       if (chassisBusTxt) chassisBusTxt.textContent = 'FAULT';
 
-      breachConsole?.classList.remove('hidden');
+      breachConsole?.classList.remove('hidden', 'is-exiting');
       unlockedPanel?.classList.add('hidden');
+      unlockedPanel?.classList.remove('is-revealing');
       skipBtn?.classList.remove('hidden');
     } else {
-      if (headingEl) headingEl.textContent = 'IDENTITY: CHRISTIAN JIMÉNEZ MACHUCA';
-      if (subtitleEl) subtitleEl.textContent = '// DECRYPTION COMPLETE · CLEARANCE GRANTED //';
-      if (bioLabelEl) bioLabelEl.textContent = 'DECRYPTED_PROFILE // READ AT YOUR PACE';
-      if (statusTxt) {
-        statusTxt.textContent = 'STATUS: DECRYPTED ✓';
-        statusTxt.style.color = 'var(--hacker-green)';
-      }
-      if (chassisBusTxt) chassisBusTxt.textContent = 'ACTIVE';
+      const targetHeading = 'IDENTITY: CHRISTIAN JIMÉNEZ MACHUCA';
+      const targetSubtitle = '// DECRYPTION COMPLETE · CLEARANCE GRANTED //';
+      const targetBioLabel = 'DECRYPTED_PROFILE // READ AT YOUR PACE';
 
-      breachConsole?.classList.add('hidden');
-      unlockedPanel?.classList.remove('hidden');
-      skipBtn?.classList.add('hidden');
+      if (animateUnlock && !prefersReducedMotion()) {
+        const token = transitionToken;
+        if (headingEl) {
+          headingEl.textContent = targetHeading;
+          restartClass(headingEl, 'is-unlock-text-fade');
+        }
+        if (subtitleEl) {
+          subtitleEl.textContent = targetSubtitle;
+          restartClass(subtitleEl, 'is-unlock-text-fade');
+        }
+        decodeElementText(bioLabelEl, targetBioLabel, 900);
+        restartClass(bioBoxEl, 'is-unlock-reveal');
+
+        if (statusTxt) {
+          statusTxt.textContent = 'STATUS: DECRYPTED ✓';
+          statusTxt.style.color = 'var(--hacker-green)';
+          decodeElementText(statusTxt, 'STATUS: DECRYPTED ✓', 860);
+        }
+        if (chassisBusTxt) chassisBusTxt.textContent = 'ACTIVE';
+
+        // Quietly fade out matrix inside the locked card height before revealing unlocked actions
+        breachConsole?.classList.add('is-exiting');
+        skipBtn?.classList.add('hidden');
+
+        scheduleGateTimer(() => {
+          if (token !== transitionToken || phase !== 'DECRYPTED') return;
+          breachConsole?.classList.add('hidden');
+          breachConsole?.classList.remove('is-exiting');
+          unlockedPanel?.classList.remove('hidden');
+          restartClass(unlockedPanel, 'is-revealing');
+          enterPortfolioBtn?.focus({ preventScroll: true });
+        }, 720);
+      } else {
+        if (headingEl) headingEl.textContent = targetHeading;
+        if (subtitleEl) subtitleEl.textContent = targetSubtitle;
+        if (bioLabelEl) bioLabelEl.textContent = targetBioLabel;
+        if (statusTxt) {
+          statusTxt.textContent = 'STATUS: DECRYPTED ✓';
+          statusTxt.style.color = 'var(--hacker-green)';
+        }
+        if (chassisBusTxt) chassisBusTxt.textContent = 'ACTIVE';
+
+        breachConsole?.classList.add('hidden');
+        breachConsole?.classList.remove('is-exiting');
+        unlockedPanel?.classList.remove('hidden');
+        skipBtn?.classList.add('hidden');
+        if (animateUnlock) {
+          enterPortfolioBtn?.focus({ preventScroll: true });
+        }
+      }
     }
   }
 
@@ -389,12 +509,18 @@ export function initGatekeeper(
     const newMatch = computeSequenceMatchCount(buffer, puzzle.target);
 
     if (newMatch >= puzzle.target.length) {
+      clearGateTransitions();
+      if (isDesktopRestoredLayout() && terminalWindow) {
+        const lockedHeight = Math.round(terminalWindow.getBoundingClientRect().height);
+        if (lockedHeight > 0) {
+          terminalWindow.style.setProperty('--breach-locked-height', `${lockedHeight}px`);
+        }
+      }
       phase = 'DECRYPTED';
       audioEngine.playBoot();
       recordTelemetryEvent('BIO_DECRYPTED', `Breach solved in ${buffer.length} moves`);
       progressionEngine.recordBioDecrypted(buffer.length);
-      syncUiState();
-      enterPortfolioBtn?.focus({ preventScroll: true });
+      syncUiState(true);
       return;
     }
 
@@ -418,6 +544,8 @@ export function initGatekeeper(
   }
 
   function resetPuzzle(keepFocus = true): void {
+    clearGateTransitions();
+    isExitingGatekeeper = false;
     puzzle = generateSolvablePuzzle();
     buffer = [];
     usedCells = new Set<string>();
@@ -425,13 +553,37 @@ export function initGatekeeper(
     activeIndex = 0;
     phase = 'PLAYING';
     audioEngine.playClick();
-    syncUiState();
+    syncUiState(false);
     if (keepFocus) {
       matrixGridEl?.querySelector<HTMLButtonElement>('.breach-cell.is-selectable')?.focus({ preventScroll: true });
     }
   }
 
-  function enterWorkspace(target: TargetModule, bypassed = false): void {
+  function finalizeWorkspaceEntry(target: TargetModule, animateWorkspace: boolean): void {
+    const workspace = document.getElementById('layer-1-matrix');
+    document.body.classList.remove('gatekeeper-open');
+
+    if (animateWorkspace && workspace && !prefersReducedMotion()) {
+      restartClass(workspace, 'workspace-entering');
+      scheduleGateTimer(() => workspace.classList.remove('workspace-entering'), 1120);
+    }
+
+    sparkEngine.unlockAndStart();
+
+    if (target === 'SPARK') {
+      switchMainModule('SPARK');
+      document.getElementById('tab-spark')?.focus({ preventScroll: true });
+    } else if (target === 'SYSTEM') {
+      switchMainModule('SYSTEM');
+      document.getElementById('terminal-input')?.focus({ preventScroll: true });
+    } else {
+      document.getElementById('tab-spark')?.focus({ preventScroll: true });
+    }
+  }
+
+  function enterWorkspace(target: TargetModule, bypassed = false, instant = false): void {
+    if (isExitingGatekeeper && !instant) return;
+
     audioEngine.initContext();
     audioEngine.playClick();
 
@@ -447,32 +599,48 @@ export function initGatekeeper(
       markSessionStart();
     }
 
-    if (gate) {
+    clearGateTransitions();
+
+    if (instant || prefersReducedMotion() || !gate || gate.classList.contains('dismissed')) {
+      isExitingGatekeeper = false;
+      if (gate) {
+        gate.classList.remove('is-exiting');
+        gate.classList.add('dismissed');
+        gate.setAttribute('aria-hidden', 'true');
+      }
+      finalizeWorkspaceEntry(target, false);
+      return;
+    }
+
+    isExitingGatekeeper = true;
+    const token = transitionToken;
+    gate.classList.add('is-exiting');
+
+    // Softly cross-dissolve into the workspace while the gatekeeper fades away
+    scheduleGateTimer(() => {
+      if (token !== transitionToken) return;
+      finalizeWorkspaceEntry(target, true);
+    }, 460);
+
+    scheduleGateTimer(() => {
+      if (token !== transitionToken) return;
+      isExitingGatekeeper = false;
       gate.classList.add('dismissed');
+      gate.classList.remove('is-exiting');
       gate.setAttribute('aria-hidden', 'true');
-    }
-    document.body.classList.remove('gatekeeper-open');
-
-    sparkEngine.unlockAndStart();
-
-    if (target === 'SPARK') {
-      switchMainModule('SPARK');
-      document.getElementById('tab-spark')?.focus({ preventScroll: true });
-    } else if (target === 'SYSTEM') {
-      switchMainModule('SYSTEM');
-      document.getElementById('terminal-input')?.focus({ preventScroll: true });
-    } else {
-      document.getElementById('tab-spark')?.focus({ preventScroll: true });
-    }
+    }, 960);
   }
 
   function reopenBreach(): void {
     if (!gate) return;
+    clearGateTransitions();
+    isExitingGatekeeper = false;
     sparkEngine.pauseAllGames();
     resetPuzzle(false);
-    gate.classList.remove('dismissed');
+    gate.classList.remove('dismissed', 'is-exiting');
     gate.setAttribute('aria-hidden', 'false');
     document.body.classList.add('gatekeeper-open');
+    document.getElementById('layer-1-matrix')?.classList.remove('workspace-entering');
     matrixGridEl?.querySelector<HTMLButtonElement>('.breach-cell.is-selectable')?.focus({ preventScroll: true });
   }
 
@@ -492,10 +660,10 @@ export function initGatekeeper(
   });
 
   // Initial render
-  syncUiState();
+  syncUiState(false);
 
   return {
-    bootInstant: () => enterWorkspace('KEEP', true),
+    bootInstant: () => enterWorkspace('KEEP', true, true),
     reopenBreach
   };
 }

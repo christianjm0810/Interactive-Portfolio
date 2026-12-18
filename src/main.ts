@@ -261,7 +261,11 @@ function autocompleteTerminalInput(): void {
   if (!input) return;
   audioEngine.playClick();
 
-  const raw = input.value.trim().toLowerCase();
+  const fullVal = input.value;
+  const lastAmp = fullVal.lastIndexOf('&&');
+  const prefix = lastAmp >= 0 ? `${fullVal.slice(0, lastAmp + 2)} ` : '';
+  const raw = (lastAmp >= 0 ? fullVal.slice(lastAmp + 2) : fullVal).trim().toLowerCase();
+
   if (tabMatches.length === 0) {
     tabMatches = raw
       ? TERMINAL_COMMANDS.filter((c) => c.startsWith(raw))
@@ -272,7 +276,7 @@ function autocompleteTerminalInput(): void {
   }
 
   if (tabMatches.length > 0) {
-    input.value = tabMatches[tabMatchIdx] ?? '';
+    input.value = `${prefix}${tabMatches[tabMatchIdx] ?? ''}`;
   }
   input.focus();
   const len = input.value.length;
