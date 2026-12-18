@@ -4966,6 +4966,191 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 /* ========================================================
+   DESKTOP START SCREEN RESTORATION (Screenshot Match)
+   Scoped strictly to fine-pointer desktop >= 1181×721
+   Leaves all mobile, tablet, touch, and narrow embed rules untouched
+   ======================================================== */
+@media (min-width: 1181px) and (min-height: 721px) and (hover: hover) and (pointer: fine) {
+  .gatekeeper-box {
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 2.2vh, 28px) clamp(18px, 2.4vw, 36px);
+  }
+
+  .gatekeeper-terminal-window {
+    width: 100%;
+    max-width: min(1200px, 100%);
+    flex: 0 1 auto;
+    height: auto;
+    max-height: 100%;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(10, 10, 14, 0.94);
+    border: 1px solid var(--border-crimson);
+    border-radius: var(--radius-md);
+  }
+
+  .gatekeeper-terminal-bar {
+    flex-shrink: 0;
+    padding: 9px 18px;
+    font-size: clamp(12px, 0.85vw, 13.5px);
+  }
+
+  .gatekeeper-terminal-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: clamp(22px, 3.4vh, 46px) clamp(26px, 2.6vw, 42px) clamp(14px, 2vh, 24px);
+    gap: clamp(16px, 2.5vh, 28px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .gatekeeper-header-block {
+    gap: clamp(5px, 0.7vh, 8px);
+  }
+
+  .gatekeeper-kicker {
+    font-size: clamp(12px, 0.88vw, 14px);
+    letter-spacing: 0.2em;
+  }
+
+  .gatekeeper-title {
+    font-size: clamp(30px, min(2.6vw, 4.4vh), 46px);
+    line-height: 1.08;
+    letter-spacing: 0.08em;
+  }
+
+  .gatekeeper-subtitle {
+    font-size: clamp(13px, 1vw, 16px);
+    letter-spacing: 0.16em;
+  }
+
+  .gatekeeper-bio {
+    padding: clamp(14px, 1.9vh, 22px) clamp(18px, 2vw, 26px);
+    font-size: clamp(12.5px, 0.9vw, 14.5px);
+    line-height: 1.55;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .gatekeeper-bio-label {
+    font-size: clamp(11.5px, 0.82vw, 13px);
+    margin-bottom: 8px;
+  }
+
+  .breach-console {
+    padding: clamp(14px, 1.9vh, 22px) clamp(18px, 2vw, 26px);
+    gap: clamp(10px, 1.4vh, 16px);
+  }
+
+  .breach-axis-badge {
+    font-size: clamp(11.5px, 0.82vw, 13px);
+    padding: 5px 12px;
+  }
+
+  .breach-reset-btn {
+    min-height: 36px;
+    min-width: 0;
+    padding: 6px 14px;
+    font-size: clamp(11.5px, 0.82vw, 13px);
+  }
+
+  .breach-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(22px, 2.8vw, 44px);
+    align-items: center;
+  }
+
+  .breach-matrix-panel {
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .breach-daemon-panel {
+    gap: clamp(10px, 1.4vh, 16px);
+    align-items: flex-start;
+  }
+
+  .breach-panel-block {
+    gap: 7px;
+  }
+
+  .breach-panel-label {
+    font-size: clamp(10.5px, 0.78vw, 12px);
+  }
+
+  .breach-matrix-grid {
+    grid-template-columns: 32px repeat(4, minmax(64px, 84px));
+    gap: clamp(7px, 0.7vw, 10px);
+    width: auto;
+    max-width: 420px;
+  }
+
+  .breach-axis-corner,
+  .breach-axis-head {
+    font-size: clamp(10.5px, 0.78vw, 12px);
+  }
+
+  .breach-cell {
+    min-height: 0;
+    height: clamp(46px, 5.2vh, 56px);
+    font-size: clamp(14px, 1.05vw, 17px);
+  }
+
+  .breach-target-seq,
+  .breach-buffer-slots {
+    gap: 10px;
+  }
+
+  .breach-daemon-chip,
+  .breach-buffer-slot {
+    font-size: clamp(13px, 0.95vw, 15.5px);
+    padding: 8px 14px;
+    min-width: 58px;
+  }
+
+  .breach-hint-copy {
+    font-size: clamp(12px, 0.88vw, 14px);
+    line-height: 1.5;
+    max-width: 470px;
+  }
+
+  .breach-unlocked-note {
+    font-size: clamp(13px, 0.95vw, 15px);
+  }
+
+  .gatekeeper-actions {
+    background: transparent;
+    border-top: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2vh, 22px);
+    padding: clamp(10px, 1.6vh, 18px) clamp(26px, 2.6vw, 42px) clamp(22px, 3.2vh, 38px);
+  }
+
+  .gatekeeper-telemetry {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 920px;
+    justify-content: space-around;
+    align-items: center;
+    gap: 8px 24px;
+    font-size: clamp(11.5px, 0.85vw, 13.5px);
+  }
+
+  .gatekeeper-skip-btn {
+    min-height: 40px;
+    padding: 9px 22px;
+    font-size: clamp(11.5px, 0.85vw, 13px);
+  }
+}
+
+/* ========================================================
    MOBILE GUARANTEES (320px–768px Portrait & Landscape)
    Placed last so < 768px strictly stacks in 1 column,
    keeps >= 44×44px touch targets, and prevents horizontal scroll
