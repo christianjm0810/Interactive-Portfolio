@@ -64,11 +64,25 @@
   --mobile-card-pad: 14px 12px;
   --mobile-shell-pad: 8px;
 
-  /* Fluid Multi-Format Typography & Space Tokens */
-  --type-card-title: clamp(19px, 1.6vw + 0.55rem, 29px);
-  --type-card-body: clamp(14.5px, 0.55vw + 0.72rem, 17.5px);
-  --type-card-meta: clamp(12px, 0.45vw + 0.6rem, 14.5px);
-  --type-card-tech: clamp(12.5px, 0.45vw + 0.62rem, 15.5px);
-  --type-terminal-log: clamp(13.5px, 0.45vw + 0.64rem, 15.5px);
+  /* Fluid Multi-Format Typography & Space Tokens (safe clamp fallbacks) */
+  --type-card-title: clamp(19px, 1.5vw + 0.55rem, 29px);
+  --type-card-body: clamp(14.5px, 0.5vw + 0.72rem, 17.5px);
+  --type-card-meta: clamp(12px, 0.4vw + 0.6rem, 14.5px);
+  --type-card-tech: clamp(12.5px, 0.4vw + 0.62rem, 15.5px);
+  --type-terminal-log: clamp(13.5px, 0.4vw + 0.64rem, 15.5px);
   --type-terminal-btn: clamp(11.5px, 0.35vw + 0.54rem, 13px);
 }
+
+@supports (font-size: 1cqi) {
+  .module-chassis,
+  .gatekeeper-terminal-window,
+  .achievements-modal-card {
+    --type-card-title: clamp(18px, 2.2cqi + 0.4rem, 29px);
+    --type-card-body: clamp(13.5px, 1.15cqi + 0.45rem, 17.5px);
+    --type-card-meta: clamp(11.5px, 0.85cqi + 0.4rem, 14.5px);
+    --type-card-tech: clamp(12px, 0.95cqi + 0.4rem, 15.5px);
+    --type-terminal-log: clamp(12.5px, 1cqi + 0.4rem, 15.5px);
+    --type-terminal-btn: clamp(11px, 0.8cqi + 0.38rem, 13px);
+  }
+}
+

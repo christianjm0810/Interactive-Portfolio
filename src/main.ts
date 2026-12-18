@@ -13,6 +13,107 @@ type MainModule = 'SPARK' | 'SYSTEM' | 'DUAL';
 
 const sparkEngine = new SparkStreamEngine();
 
+interface DualScreenWindow extends Window {
+  getScreenDetails?: () => Promise<unknown>;
+}
+
+interface ExtendedScreen extends Screen {
+  isExtended?: boolean;
+}
+
+interface PolicyDocument extends Document {
+  featurePolicy?: { allowsFeature?: (name: string) => boolean };
+  permissionsPolicy?: { allowsFeature?: (name: string) => boolean };
+}
+
+let workspaceNoticeTimer: number | null = null;
+let dualScreenRestricted = false;
+
+function showWorkspaceEmbedNotice(message: string, autoHideMs = 5200): void {
+  const bar = document.getElementById('workspace-embed-notice');
+  const txt = document.getElementById('workspace-embed-notice-text');
+  if (!bar || !txt) return;
+  txt.textContent = message;
+  bar.hidden = false;
+  if (workspaceNoticeTimer !== null) {
+    window.clearTimeout(workspaceNoticeTimer);
+    workspaceNoticeTimer = null;
+  }
+  if (autoHideMs > 0) {
+    workspaceNoticeTimer = window.setTimeout(() => {
+      bar.hidden = true;
+      workspaceNoticeTimer = null;
+    }, autoHideMs);
+  }
+}
+
+function hideWorkspaceEmbedNotice(): void {
+  const bar = document.getElementById('workspace-embed-notice');
+  if (bar) bar.hidden = true;
+  if (workspaceNoticeTimer !== null) {
+    window.clearTimeout(workspaceNoticeTimer);
+    workspaceNoticeTimer = null;
+  }
+}
+
+function detectDualScreenCapability(): { restricted: boolean; reason: string } {
+  let isEmbedded = false;
+  try {
+    isEmbedded = window.self !== window.top;
+  } catch {
+    isEmbedded = true;
+  }
+
+  let policyAllows = true;
+  try {
+    const doc = document as PolicyDocument;
+    const policy = doc.permissionsPolicy ?? doc.featurePolicy;
+    if (policy && typeof policy.allowsFeature === 'function') {
+      policyAllows = policy.allowsFeature('window-management');
+    }
+  } catch {
+    policyAllows = false;
+  }
+
+  let hasApi = false;
+  try {
+    hasApi = typeof (window as DualScreenWindow).getScreenDetails === 'function';
+  } catch {
+    hasApi = false;
+  }
+
+  let isExtended = false;
+  try {
+    isExtended = Boolean((window.screen as ExtendedScreen).isExtended);
+  } catch {
+    isExtended = false;
+  }
+
+  if (isEmbedded || !policyAllows) {
+    return {
+      restricted: true,
+      reason: 'DUAL_SCREEN: EMBED_RESTRICTED — Multi-pantalla bloqueada por iframe/policy; usando split-pane interno.'
+    };
+  }
+  if (!hasApi && !isExtended) {
+    return {
+      restricted: true,
+      reason: 'DUAL_SCREEN: SINGLE_DISPLAY — API multi-pantalla no disponible; usando split-pane interno.'
+    };
+  }
+  return { restricted: false, reason: 'Modo Dual: Juegos y Consola simultáneos (split-pane)' };
+}
+
+function configureDualScreenButton(): void {
+  const tabDual = document.getElementById('tab-dual');
+  if (!tabDual) return;
+  const probe = detectDualScreenCapability();
+  dualScreenRestricted = probe.restricted;
+  tabDual.dataset.dualState = probe.restricted ? 'restricted' : 'native';
+  tabDual.title = probe.reason;
+  tabDual.setAttribute('aria-description', probe.reason);
+}
+
 function syncSparkFocusReadout(): void {
   const sparkSec = document.getElementById('module-spark');
   const sparkState = document.getElementById('spark-chassis-state');
@@ -78,6 +179,11 @@ function switchMainModule(mod: MainModule): void {
     systemSec.classList.remove('hidden');
     tabDual?.classList.add('active');
     tabDual?.setAttribute('aria-selected', 'true');
+    if (dualScreenRestricted) {
+      showWorkspaceEmbedNotice(
+        tabDual?.title || 'DUAL_SCREEN: EMBED_RESTRICTED — Usando split-pane interno.'
+      );
+    }
     sparkEngine.resize();
     sparkEngine.updateUIControls();
   }
@@ -211,8 +317,10 @@ terminalInputEl?.addEventListener('keydown', (e) => {
 document.getElementById('tab-spark')?.addEventListener('click', () => switchMainModule('SPARK'));
 document.getElementById('tab-system')?.addEventListener('click', () => switchMainModule('SYSTEM'));
 document.getElementById('tab-dual')?.addEventListener('click', () => switchMainModule('DUAL'));
+document.getElementById('workspace-embed-notice-close')?.addEventListener('click', hideWorkspaceEmbedNotice);
 document.getElementById('btn-audio-toggle')?.addEventListener('click', () => audioEngine.toggleMute());
 document.getElementById('btn-export-html')?.addEventListener('click', () => void exportSingleFileSelf());
+configureDualScreenButton();
 
 // Mobile landscape collapsible Profile / Clearance drawer
 const headerCrtEl = document.querySelector<HTMLElement>('.workspace-header-crt');
@@ -311,6 +419,11 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modal?.classList.contains('open')) {
     e.preventDefault();
     progressionEngine.closeAchievementsModal();
+    return;
+  }
+  if (e.key === 'Escape' && sparkEngine.isTheaterFullscreen()) {
+    e.preventDefault();
+    sparkEngine.exitStreamFullscreen();
     return;
   }
   if (e.key === 'Escape' && sparkEngine.isCurrentGameActive() && !document.fullscreenElement) {

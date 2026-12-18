@@ -10,6 +10,7 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0B0B0E" />
+  <meta name="color-scheme" content="dark" />
 
   <!-- Google Fonts: Orbitron, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -204,6 +205,12 @@
       </div>
     </div>
 
+    <!-- Brief inline notice for embed fallback states (Dual Screen split-pane, etc.) -->
+    <div id="workspace-embed-notice" class="embed-notice-bar" role="status" aria-live="polite" hidden>
+      <span id="workspace-embed-notice-text" class="font-mono"></span>
+      <button id="workspace-embed-notice-close" type="button" class="embed-notice-close" aria-label="Cerrar aviso">×</button>
+    </div>
+
     <!-- Main Module Viewport: Independent Cyber-Noir CRT Monitors -->
     <main id="main-workspace" class="main-workspace">
 
@@ -385,6 +392,11 @@
                         ■ Detener sesión
                       </button>
                     </div>
+                  </div>
+
+                  <div id="stream-embed-notice" class="embed-notice-bar stream-embed-notice" role="status" aria-live="polite" hidden>
+                    <span id="stream-embed-notice-text" class="font-mono"></span>
+                    <button id="stream-embed-notice-close" type="button" class="embed-notice-close" aria-label="Cerrar aviso">×</button>
                   </div>
 
                   <div id="game-stream-viewport" class="stream-player-viewport" tabindex="0">
@@ -601,6 +613,7 @@
 
   <!-- ACHIEVEMENTS & RANK DRAWER MODAL -->
   <div id="achievements-modal" class="achievements-modal" role="dialog" aria-modal="true" aria-labelledby="achievements-modal-title" aria-hidden="true">
+    <div class="achievements-modal-backdrop" aria-hidden="true"></div>
     <div class="achievements-modal-card">
       <div class="achievements-modal-bar">
         <span class="gatekeeper-terminal-title">tty2 // clearance-registry</span>
@@ -634,6 +647,7 @@
 
   <!-- LAYER 3: GATEKEEPER -->
   <div id="layer-3-gatekeeper" role="dialog" aria-modal="true" aria-labelledby="gatekeeper-heading">
+    <div class="gatekeeper-bg-layer" aria-hidden="true"></div>
     <div class="gatekeeper-chassis" id="gatekeeper-chassis">
 
       <!-- Subtle Top Monitor Bezel Rim -->

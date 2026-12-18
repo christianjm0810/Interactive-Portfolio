@@ -14,6 +14,8 @@ html,
 body {
   width: 100%;
   height: 100%;
+  color-scheme: dark;
+  background-color: #0B0B0E;
   background-color: var(--bg-void);
   color: var(--text-secondary);
   font-family: var(--font-body);
@@ -62,12 +64,19 @@ a.btn-terminal,
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--bg-void);
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(112, 255, 0, 0.035) 0%, transparent 62%),
+    linear-gradient(rgba(112, 255, 0, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(112, 255, 0, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 42px 42px, 42px 42px;
+  transform: translateZ(0);
 }
 
 #layer-1-matrix {
   position: relative;
   width: 100%;
+  height: 100%;
   height: 100dvh;
   z-index: 10;
   display: flex;
@@ -173,17 +182,23 @@ a.btn-terminal,
   align-items: stretch;
   justify-content: flex-start;
   padding: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
   transition: opacity 420ms var(--ease-out), visibility 420ms var(--ease-out);
 }
 
-html:has(body.gatekeeper-open),
-body.gatekeeper-open {
-  overflow: hidden !important;
-  height: 100dvh !important;
+/* Isolated static backdrop layer decoupled from scroll inside Gatekeeper */
+.gatekeeper-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(204, 0, 0, 0.08) 0%, transparent 65%),
+    linear-gradient(rgba(112, 255, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(112, 255, 0, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  transform: translateZ(0);
 }
 
 body.gatekeeper-open #layer-1-matrix {
@@ -203,11 +218,14 @@ body.gatekeeper-open #layer-1-matrix {
   z-index: 1;
   width: 100%;
   max-width: none;
-  min-height: 100dvh;
-  flex: 1 0 auto;
+  height: 100%;
+  height: 100dvh;
+  min-height: 0;
+  flex: 1 1 0%;
   margin: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: linear-gradient(180deg, #1b1b28 0%, var(--chassis-shell) 22%, #101018 100%);
   border: 2px solid #262638;
   border-radius: 0;
@@ -328,12 +346,12 @@ body.gatekeeper-open #layer-1-matrix {
 .gatekeeper-box {
   position: relative;
   z-index: 1;
-  flex: 1;
+  flex: 1 1 0%;
   margin: 0;
   width: 100%;
   max-width: none;
-  min-height: auto;
-  padding: clamp(12px, 2vh, 26px) clamp(12px, 2.2vw, 30px);
+  min-height: 0;
+  padding: clamp(10px, 1.8vh, 24px) clamp(10px, 2vw, 28px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -635,6 +653,13 @@ body.gatekeeper-open #layer-1-matrix {
   width: 100%;
   max-width: min(1220px, 100%);
   min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: gatekeeper;
   background: rgba(10, 10, 14, 0.92);
   border: 1px solid var(--border-crimson);
   border-radius: var(--radius-md);
@@ -654,10 +679,11 @@ body.gatekeeper-open #layer-1-matrix {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 14px;
+  flex-shrink: 0;
   border-bottom: 1px solid var(--border-crimson);
   background: rgba(18, 18, 25, 0.96);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: clamp(11px, 0.9vw, 13px);
   color: var(--text-muted);
   transition: border-color 200ms var(--ease-out);
 }
@@ -683,14 +709,25 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .gatekeeper-terminal-body {
-  padding: clamp(14px, 2.3vh, 32px) clamp(14px, 2.6vw, 40px);
+  padding: clamp(12px, 2vh, 28px) clamp(12px, 2.2vw, 36px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 1.8vh, 24px);
+  justify-content: flex-start;
+  justify-content: safe center;
+  gap: clamp(10px, 1.6vh, 22px);
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gatekeeper-terminal-body > * {
+  flex-shrink: 0;
 }
 
 .gatekeeper-header-block {
@@ -1932,6 +1969,72 @@ body.gatekeeper-open #layer-1-matrix {
   border: 1.5px solid var(--border-crimson);
 }
 
+/* Embed-resilient Theater / Pseudo-Fullscreen fallback */
+#module-spark.has-theater-fullscreen {
+  container-type: normal;
+  z-index: 9999;
+}
+
+.stream-player-container.is-theater-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  z-index: 9999;
+  border: 0;
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* Non-blocking inline embed notice bar (Dual Screen & Fullscreen fallback notices) */
+.embed-notice-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  background: rgba(18, 18, 26, 0.96);
+  border: 1px solid var(--border-crimson);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: clamp(11px, 0.9vw, 12.5px);
+  line-height: 1.35;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.embed-notice-bar[hidden] {
+  display: none;
+}
+
+.stream-embed-notice {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.embed-notice-close {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: var(--text-secondary);
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+#tab-dual[data-dual-state="restricted"] {
+  border-style: dashed;
+}
+
 #module-spark.is-session-active {
   container-type: normal;
   z-index: 60;
@@ -2259,10 +2362,12 @@ body.gatekeeper-open #layer-1-matrix {
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  container-type: inline-size;
+  container-name: breach;
   background: rgba(12, 12, 18, 0.94);
   border: 1px solid var(--border-crimson);
   border-radius: var(--radius-md);
-  padding: clamp(10px, 1.5vh, 16px) clamp(12px, 1.8vw, 20px);
+  padding: clamp(10px, 1.5vh, 16px) clamp(10px, 1.8vw, 20px);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2290,7 +2395,7 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .breach-axis-badge {
-  font-size: 12px;
+  font-size: clamp(10.5px, 0.95vw, 13px);
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 4px 10px;
@@ -2305,13 +2410,13 @@ body.gatekeeper-open #layer-1-matrix {
 .breach-reset-btn {
   min-height: 36px;
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: clamp(11px, 0.9vw, 12.5px);
   color: var(--crimson-text);
 }
 
 .breach-workspace {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 2vw, 24px);
   align-items: start;
   width: 100%;
@@ -2324,33 +2429,38 @@ body.gatekeeper-open #layer-1-matrix {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .breach-panel-block {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .breach-panel-label {
-  font-size: 11px;
-  letter-spacing: 0.09em;
+  font-size: clamp(10px, 0.88vw, 12px);
+  letter-spacing: 0.08em;
   color: var(--text-muted);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .breach-matrix-grid {
   display: grid;
-  grid-template-columns: 28px repeat(4, minmax(46px, 56px));
-  gap: 6px;
+  grid-template-columns: clamp(20px, 5vw, 34px) repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 0.8vw, 8px);
   align-items: center;
   justify-content: start;
+  width: 100%;
+  max-width: 340px;
 }
 
 .breach-axis-corner,
 .breach-axis-head {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: clamp(10px, 0.85vw, 12px);
   font-weight: 700;
   text-align: center;
   color: var(--text-muted);
@@ -2367,17 +2477,19 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .breach-cell {
-  min-width: 44px;
+  min-width: 0;
+  width: 100%;
   min-height: 44px;
-  height: 48px;
+  height: clamp(40px, 4.8vh, 52px);
+  padding: 0 2px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(148, 163, 184, 0.22);
   background: rgba(18, 18, 26, 0.9);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: clamp(12px, 1.1vw, 15px);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   cursor: not-allowed;
   opacity: 0.52;
   transition: transform 120ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out), opacity 140ms var(--ease-out);
@@ -2636,16 +2748,31 @@ body.gatekeeper-open #layer-1-matrix {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(5, 5, 8, 0.82);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 180ms var(--ease-out), visibility 180ms var(--ease-out);
+}
+
+/* Isolated non-scrolling backdrop for Achievements (avoids iframe blur/fixed jitter) */
+.achievements-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: rgba(5, 5, 8, 0.9);
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(112, 255, 0, 0.06) 0%, transparent 65%),
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.24) 50%),
+    linear-gradient(rgba(112, 255, 0, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(112, 255, 0, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 3px, 40px 40px, 40px 40px;
+  transform: translateZ(0);
 }
 
 .achievements-modal.open {
@@ -2655,8 +2782,12 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .achievements-modal-card {
-  width: min(680px, 100%);
-  max-height: min(86dvh, 720px);
+  position: relative;
+  z-index: 1;
+  width: min(720px, 100%);
+  max-height: min(92%, 760px);
+  container-type: inline-size;
+  container-name: achievements;
   background: #0e0e15;
   border: 1.5px solid var(--border-green);
   border-radius: var(--radius-md);
@@ -2678,21 +2809,26 @@ body.gatekeeper-open #layer-1-matrix {
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 14px;
+  flex-shrink: 0;
   background: var(--monitor-bar-bg);
   border-bottom: 1px solid var(--border-crimson);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: clamp(11px, 0.9vw, 13px);
   min-width: 0;
 }
 
 .achievements-modal-body {
-  padding: 16px;
+  padding: clamp(12px, 2vh, 20px);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: clamp(10px, 1.6vh, 16px);
   min-height: 0;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 0%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .achievements-modal-head {
@@ -2702,18 +2838,21 @@ body.gatekeeper-open #layer-1-matrix {
   flex-wrap: wrap;
   gap: 12px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .achievements-modal-title {
-  font-size: 16px;
+  font-size: clamp(15px, 1.3vw, 18px);
   color: #fff;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .achievements-modal-summary {
-  font-size: 12px;
+  font-size: clamp(11.5px, 0.95vw, 13.5px);
   color: var(--hacker-green);
   margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 
 .achievements-modal-actions {
@@ -2734,7 +2873,12 @@ body.gatekeeper-open #layer-1-matrix {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  min-height: 140px;
+  flex: 1 1 auto;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding-right: 4px;
 }
 
@@ -2911,15 +3055,14 @@ body.gatekeeper-open #layer-1-matrix {
   }
 }
 
-/* Tablet Portrait, Mobile Portrait & Mobile/Tablet Landscape Responsive Rules */
+/* Tablet Portrait, Mobile Portrait & Mobile/Tablet Landscape App-Shell Rules */
 @media (max-width: 960px), (max-height: 720px) {
   html,
   body {
-    overflow-y: auto;
-    overflow-x: hidden;
-    height: auto;
-    min-height: 100dvh;
-    overscroll-behavior-y: contain;
+    overflow: hidden;
+    height: 100%;
+    height: 100dvh;
+    overscroll-behavior: contain;
   }
 
   .hide-tablet-portrait {
@@ -2928,15 +3071,15 @@ body.gatekeeper-open #layer-1-matrix {
 
   #layer-1-matrix,
   #layer-1-matrix.workspace-chassis {
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
     padding:
-      max(10px, env(safe-area-inset-top))
-      max(10px, env(safe-area-inset-right))
-      max(14px, env(safe-area-inset-bottom))
-      max(10px, env(safe-area-inset-left));
-    gap: 10px;
+      max(8px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    gap: 8px;
   }
 
   .workspace-header-crt {
@@ -2994,18 +3137,19 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .main-workspace {
-    overflow-x: clip;
-    overflow-y: visible;
-    flex: 1 0 auto;
+    overflow: hidden;
+    flex: 1 1 0%;
+    min-height: 0;
     flex-direction: column;
     padding: 0;
-    gap: 12px;
+    gap: 8px;
   }
 
   .module-panel,
   .module-chassis {
-    overflow-x: clip;
-    overflow-y: visible;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
   }
 
   #module-spark.is-session-active {
@@ -3016,20 +3160,22 @@ body.gatekeeper-open #layer-1-matrix {
 
   .module-chassis {
     padding: var(--mobile-shell-pad);
-    gap: 8px;
+    gap: 6px;
   }
 
   .module-monitor {
+    flex: 1 1 0%;
+    min-height: 0;
     border-width: 3px;
     padding: var(--mobile-shell-pad);
-    overflow-x: clip;
-    overflow-y: visible;
+    overflow: hidden;
   }
 
   .module-topbar {
-    padding: 10px 12px;
-    gap: 10px;
+    padding: 8px 10px;
+    gap: 8px;
     min-width: 0;
+    flex-shrink: 0;
   }
 
   .module-title-group {
@@ -3040,6 +3186,7 @@ body.gatekeeper-open #layer-1-matrix {
 
   .module-console-deck {
     padding: 4px 10px;
+    flex-shrink: 0;
   }
 
   /* Keep a compact glowing cyberdeck keypad chin on mobile portrait for CRT silhouette */
@@ -3058,8 +3205,9 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .module-terminal-window {
-    overflow-x: clip;
-    overflow-y: visible;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
     min-width: 0;
   }
 
@@ -3068,23 +3216,27 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .spark-viewport {
+    flex: 1 1 0%;
     height: auto;
-    min-height: auto;
-    overflow-x: clip;
-    overflow-y: visible;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
   }
 
   .spark-start-overlay {
-    position: relative;
-    inset: auto;
+    position: absolute;
+    inset: 0;
     padding: 6px;
-    overflow: visible;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .spark-launcher-panel {
     min-height: auto;
     padding: var(--mobile-card-pad);
-    gap: 14px;
+    gap: 12px;
     overflow: hidden;
   }
 
@@ -3144,11 +3296,13 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .terminal-console {
-    min-height: clamp(250px, 48dvh, 440px);
+    flex: 1 1 0%;
+    min-height: 0;
   }
 
   .achievements-list {
     grid-template-columns: minmax(0, 1fr);
+    overscroll-behavior: contain;
   }
 
   .breach-workspace {
@@ -4234,12 +4388,13 @@ body.gatekeeper-open #layer-1-matrix {
     font-size: 13px;
   }
 
-  /* Desktop Only: Maximize Start Screen / Breach Protocol Space & Typography with Zero Scroll */
+  /* Desktop Only: Maximize Start Screen / Breach Protocol Space while keeping internal scroll as fallback */
   #layer-3-gatekeeper {
     overflow: hidden;
   }
 
   .gatekeeper-chassis {
+    height: 100%;
     height: 100dvh;
     min-height: 0;
     flex: 1 1 0%;
@@ -4289,8 +4444,12 @@ body.gatekeeper-open #layer-1-matrix {
   .gatekeeper-terminal-body {
     flex: 1 1 0%;
     min-height: 0;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     justify-content: space-evenly;
+    justify-content: safe center;
     padding: clamp(8px, 1.35vh, 24px) clamp(20px, 2.8vw, 46px);
     gap: clamp(6px, 1.05vh, 18px);
   }
@@ -4505,3 +4664,137 @@ body.gatekeeper-open #layer-1-matrix {
     line-height: 1.55;
   }
 }
+
+/* ========================================================
+   EMBED-SAFE CONTAINER QUERY SCALING (cqi + safe fallbacks)
+   Ensures clean scaling inside iframes of any width
+   ======================================================== */
+@supports (font-size: 1cqi) {
+  .gatekeeper-terminal-bar {
+    font-size: clamp(11px, 1.45cqi, 15.5px);
+  }
+
+  .gatekeeper-kicker {
+    font-size: clamp(10.5px, 1.45cqi, 16px);
+    letter-spacing: clamp(0.06em, 0.25cqi, 0.2em);
+  }
+
+  .gatekeeper-title {
+    font-size: clamp(20px, 3.6cqi, 46px);
+    letter-spacing: clamp(0.03em, 0.14cqi, 0.08em);
+  }
+
+  .gatekeeper-subtitle {
+    font-size: clamp(11.5px, 1.6cqi, 19px);
+    letter-spacing: clamp(0.05em, 0.22cqi, 0.18em);
+  }
+
+  .gatekeeper-bio {
+    font-size: clamp(12px, 1.45cqi, 18.5px);
+  }
+
+  .gatekeeper-bio-label {
+    font-size: clamp(10.5px, 1.25cqi, 15.5px);
+  }
+
+  .gatekeeper-telemetry {
+    font-size: clamp(10.5px, 1.35cqi, 16.5px);
+  }
+
+  .gatekeeper-skip-btn {
+    font-size: clamp(11.5px, 1.35cqi, 16px);
+  }
+
+  .breach-axis-badge {
+    font-size: clamp(10.5px, 1.5cqi, 15.5px);
+  }
+
+  .breach-reset-btn {
+    font-size: clamp(10.5px, 1.45cqi, 15px);
+  }
+
+  .breach-panel-label {
+    font-size: clamp(10px, 1.35cqi, 14.5px);
+  }
+
+  .breach-matrix-grid {
+    grid-template-columns: clamp(20px, 6.5cqi, 42px) repeat(4, minmax(0, 1fr));
+    gap: clamp(4px, 1.1cqi, 11px);
+    max-width: min(520px, 100%);
+  }
+
+  .breach-axis-corner,
+  .breach-axis-head {
+    font-size: clamp(10px, 1.45cqi, 14.5px);
+  }
+
+  .breach-cell {
+    font-size: clamp(12px, 2cqi, 20px);
+    height: clamp(38px, 6.5cqi, 58px);
+  }
+
+  .breach-daemon-chip,
+  .breach-buffer-slot {
+    font-size: clamp(12px, 1.8cqi, 18px);
+    padding: clamp(5px, 1cqi, 10px) clamp(8px, 1.5cqi, 18px);
+    min-width: clamp(42px, 7.5cqi, 72px);
+  }
+
+  .breach-hint-copy {
+    font-size: clamp(11px, 1.5cqi, 16.5px);
+  }
+
+  .breach-unlocked-note {
+    font-size: clamp(12px, 1.55cqi, 18px);
+  }
+
+  .achievements-modal-title {
+    font-size: clamp(15px, 2.7cqi, 26px);
+  }
+
+  .achievements-modal-summary {
+    font-size: clamp(11.5px, 1.75cqi, 16.5px);
+  }
+
+  .achievement-item-title {
+    font-size: clamp(12.5px, 1.95cqi, 19px);
+  }
+
+  .achievement-item-xp {
+    font-size: clamp(11px, 1.6cqi, 15px);
+  }
+
+  .achievement-item-desc {
+    font-size: clamp(11.5px, 1.65cqi, 16px);
+  }
+}
+
+/* Switch Breach Protocol workspace between 1-col and 2-col based on container width, not global viewport */
+@container breach (min-width: 560px) {
+  .breach-workspace {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    align-items: center;
+  }
+
+  .breach-matrix-panel {
+    align-items: flex-start;
+  }
+}
+
+@container breach (max-width: 559px) {
+  .breach-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .breach-matrix-panel {
+    align-items: center;
+  }
+}
+
+@container achievements (max-width: 500px) {
+  .achievements-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

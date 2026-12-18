@@ -17,6 +17,8 @@ export class SparkStreamEngine {
   private isLoadingStream = false;
   private carouselSyncTimer: number | null = null;
   private ignoreCarouselSyncUntil = 0;
+  private theaterFullscreenActive = false;
+  private embedNoticeTimer: number | null = null;
 
   constructor() {
     const canvas = document.getElementById('spark-canvas');
@@ -439,14 +441,143 @@ export class SparkStreamEngine {
     }
   }
 
+  private checkNativeFullscreenAllowed(target: HTMLElement): boolean {
+    try {
+      const doc = document as Document & {
+        webkitFullscreenEnabled?: boolean;
+        featurePolicy?: { allowsFeature?: (name: string) => boolean };
+        permissionsPolicy?: { allowsFeature?: (name: string) => boolean };
+      };
+      const policy = doc.permissionsPolicy ?? doc.featurePolicy;
+      if (policy && typeof policy.allowsFeature === 'function' && !policy.allowsFeature('fullscreen')) {
+        return false;
+      }
+      const enabled = Boolean(doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled);
+      return enabled && typeof target.requestFullscreen === 'function';
+    } catch {
+      return false;
+    }
+  }
+
+  private showStreamEmbedNotice(message: string, autoHideMs = 5200): void {
+    const bar = document.getElementById('stream-embed-notice');
+    const txt = document.getElementById('stream-embed-notice-text');
+    if (!bar || !txt) return;
+    txt.textContent = message;
+    bar.hidden = false;
+    if (this.embedNoticeTimer !== null) {
+      window.clearTimeout(this.embedNoticeTimer);
+      this.embedNoticeTimer = null;
+    }
+    if (autoHideMs > 0) {
+      this.embedNoticeTimer = window.setTimeout(() => {
+        bar.hidden = true;
+        this.embedNoticeTimer = null;
+      }, autoHideMs);
+    }
+  }
+
+  public hideStreamEmbedNotice(): void {
+    const bar = document.getElementById('stream-embed-notice');
+    if (bar) bar.hidden = true;
+    if (this.embedNoticeTimer !== null) {
+      window.clearTimeout(this.embedNoticeTimer);
+      this.embedNoticeTimer = null;
+    }
+  }
+
+  private syncFullscreenButton(): void {
+    const btn = document.getElementById('stream-fullscreen-btn');
+    if (!btn) return;
+    const isFull = Boolean(document.fullscreenElement) || this.theaterFullscreenActive;
+    btn.textContent = isFull ? '✕ Salir Pantalla Completa' : '⛶ Pantalla Completa';
+    btn.setAttribute('aria-pressed', String(isFull));
+    btn.title = isFull
+      ? 'Salir de pantalla completa (Tecla ESC)'
+      : 'Pantalla completa (usa modo Teatro automáticamente si el iframe restringe fullscreen)';
+  }
+
+  private setTheaterFullscreen(active: boolean, noticeText?: string): void {
+    const player = document.getElementById('game-stream-player');
+    const sparkSec = document.getElementById('module-spark');
+    this.theaterFullscreenActive = active;
+    player?.classList.toggle('is-theater-fullscreen', active);
+    sparkSec?.classList.toggle('has-theater-fullscreen', active);
+    this.syncFullscreenButton();
+    if (active) {
+      if (noticeText) this.showStreamEmbedNotice(noticeText);
+      this.focusStreamPlayer();
+    } else {
+      this.hideStreamEmbedNotice();
+    }
+  }
+
+  public isTheaterFullscreen(): boolean {
+    return this.theaterFullscreenActive;
+  }
+
+  public exitStreamFullscreen(): void {
+    if (this.theaterFullscreenActive) {
+      this.setTheaterFullscreen(false);
+    }
+    if (document.fullscreenElement) {
+      try {
+        void document.exitFullscreen?.().catch(() => undefined);
+      } catch {
+        // Ignore fullscreen exit errors inside restricted iframes
+      }
+    }
+    this.syncFullscreenButton();
+  }
+
   public toggleStreamFullscreen(): void {
     const player = document.getElementById('game-stream-player');
     if (!player) return;
     audioEngine.playClick();
-    if (!document.fullscreenElement) {
-      void player.requestFullscreen?.().then(() => this.focusStreamPlayer()).catch(() => undefined);
-    } else {
-      void document.exitFullscreen?.().catch(() => undefined);
+
+    if (this.theaterFullscreenActive || document.fullscreenElement) {
+      this.exitStreamFullscreen();
+      return;
+    }
+
+    if (!this.checkNativeFullscreenAllowed(player)) {
+      this.setTheaterFullscreen(
+        true,
+        'FULLSCREEN: EMBED_RESTRICTED — Modo Teatro activo dentro del embed (ESC para salir).'
+      );
+      return;
+    }
+
+    try {
+      const req = player.requestFullscreen();
+      if (req && typeof req.then === 'function') {
+        void req
+          .then(() => {
+            if (document.fullscreenElement) {
+              this.hideStreamEmbedNotice();
+              this.syncFullscreenButton();
+              this.focusStreamPlayer();
+            } else {
+              this.setTheaterFullscreen(
+                true,
+                'FULLSCREEN: EMBED_RESTRICTED — Modo Teatro activo dentro del embed (ESC para salir).'
+              );
+            }
+          })
+          .catch(() => {
+            this.setTheaterFullscreen(
+              true,
+              'FULLSCREEN: EMBED_RESTRICTED — Navegador o iframe bloqueó fullscreen nativo; modo Teatro activo (ESC para salir).'
+            );
+          });
+      } else {
+        this.syncFullscreenButton();
+      }
+    } catch {
+      this.setTheaterFullscreen(
+        true,
+        'FULLSCREEN: EMBED_RESTRICTED — Modo Teatro activo dentro del embed (ESC para salir).'
+      );
     }
   }
 
@@ -457,10 +588,16 @@ export class SparkStreamEngine {
     this.clearLoadTimer();
     this.isLoadingStream = false;
     this.setStreamOverlayState('hidden');
+    this.setTheaterFullscreen(false);
 
     if (document.fullscreenElement === player) {
-      void document.exitFullscreen?.().catch(() => undefined);
+      try {
+        void document.exitFullscreen?.().catch(() => undefined);
+      } catch {
+        // Ignore fullscreen exit errors
+      }
     }
+    this.syncFullscreenButton();
 
     if (iframe) {
       iframe.onload = null;
@@ -792,5 +929,25 @@ export class SparkStreamEngine {
         }, 60);
       });
     }
+
+    document.addEventListener('fullscreenchange', () => {
+      this.syncFullscreenButton();
+      if (document.fullscreenElement === player) {
+        this.setTheaterFullscreen(false);
+        this.focusStreamPlayer();
+      }
+    });
+    document.addEventListener('fullscreenerror', () => {
+      if (this.isCurrentGameActive()) {
+        this.setTheaterFullscreen(
+          true,
+          'FULLSCREEN: EMBED_RESTRICTED — Error de fullscreen nativo; modo Teatro activo (ESC para salir).'
+        );
+      }
+    });
+    document.getElementById('stream-embed-notice-close')?.addEventListener('click', () => {
+      this.hideStreamEmbedNotice();
+    });
+    this.syncFullscreenButton();
   }
 }
