@@ -126,8 +126,6 @@ export function initGatekeeper(
   let transitionToken = 0;
 
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isDesktopRestoredLayout = () =>
-    window.matchMedia('(min-width: 1181px) and (min-height: 721px) and (hover: hover) and (pointer: fine)').matches;
   const SCRAMBLE_CHARS = '0123456789ABCDEF#%$*+=';
 
   function clearGateTransitions(): void {
@@ -188,7 +186,6 @@ export function initGatekeeper(
   document.body.classList.toggle('gatekeeper-open', Boolean(gate && !gate.classList.contains('dismissed')));
   const chassis = document.getElementById('gatekeeper-chassis');
   const card = document.querySelector('#layer-3-gatekeeper .gatekeeper-box') as HTMLElement | null;
-  const terminalWindow = document.querySelector('#layer-3-gatekeeper .gatekeeper-terminal-window') as HTMLElement | null;
   const phosphorGlow = document.getElementById('gatekeeper-phosphor-glow');
   const headingEl = document.getElementById('gatekeeper-heading');
   const subtitleEl = document.getElementById('gatekeeper-subtitle');
@@ -398,7 +395,6 @@ export function initGatekeeper(
       bioBoxEl?.classList.remove('is-unlock-reveal');
       headingEl?.classList.remove('is-unlock-text-fade');
       subtitleEl?.classList.remove('is-unlock-text-fade');
-      terminalWindow?.style.removeProperty('--breach-locked-height');
       skipBtn?.classList.remove('hidden');
     } else if (phase === 'FAILED') {
       if (axisBadge) {
@@ -510,12 +506,6 @@ export function initGatekeeper(
 
     if (newMatch >= puzzle.target.length) {
       clearGateTransitions();
-      if (isDesktopRestoredLayout() && terminalWindow) {
-        const lockedHeight = Math.round(terminalWindow.getBoundingClientRect().height);
-        if (lockedHeight > 0) {
-          terminalWindow.style.setProperty('--breach-locked-height', `${lockedHeight}px`);
-        }
-      }
       phase = 'DECRYPTED';
       audioEngine.playBoot();
       recordTelemetryEvent('BIO_DECRYPTED', `Breach solved in ${buffer.length} moves`);

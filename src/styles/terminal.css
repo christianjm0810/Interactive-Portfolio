@@ -5149,18 +5149,22 @@ body.gatekeeper-open #layer-1-matrix {
     font-size: clamp(11.5px, 0.85vw, 13px);
   }
 
-  /* Unlocked state: lock frame height to pre-decode box and center all content like the screenshot */
+  /* Unlocked state: scale responsively with desktop zoom to match the pre-unlock frame */
   .gatekeeper-box.is-unlocked .gatekeeper-terminal-window {
-    height: var(--breach-locked-height, auto);
-    min-height: var(--breach-locked-height, auto);
+    height: min(clamp(560px, 82vh, 780px), 100%);
+    height: min(clamp(560px, 82dvh, 780px), 100%);
+    max-height: 100%;
+    flex: 0 1 auto;
   }
 
   .gatekeeper-box.is-unlocked .gatekeeper-terminal-body {
-    flex: 1 1 auto;
-    justify-content: center;
+    flex: 1 1 0%;
+    min-height: 0;
+    justify-content: flex-start;
+    justify-content: safe center;
     align-items: center;
-    padding: clamp(28px, 4.4vh, 56px) clamp(28px, 3vw, 46px) clamp(20px, 2.8vh, 34px);
-    gap: clamp(26px, 4.8vh, 54px);
+    padding: clamp(18px, 3.2vh, 46px) clamp(22px, 2.6vw, 42px) clamp(14px, 2.2vh, 28px);
+    gap: clamp(16px, 3.6vh, 48px);
   }
 
   .gatekeeper-box.is-unlocked .gatekeeper-header-block {
@@ -5169,7 +5173,7 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .gatekeeper-box.is-unlocked .gatekeeper-title {
-    font-size: clamp(26px, min(2.45vw, 4.1vh), 42px);
+    font-size: clamp(24px, min(2.45vw, 4.1vh), 42px);
     letter-spacing: 0.06em;
   }
 
@@ -5182,8 +5186,8 @@ body.gatekeeper-open #layer-1-matrix {
     width: 100%;
     align-items: center;
     text-align: center;
-    padding: clamp(18px, 2.4vh, 26px) clamp(20px, 2.2vw, 32px);
-    gap: 14px;
+    padding: clamp(14px, 2.2vh, 26px) clamp(16px, 2.2vw, 32px);
+    gap: clamp(10px, 1.4vh, 14px);
   }
 
   .gatekeeper-box.is-unlocked .breach-unlocked-note {
@@ -5196,7 +5200,7 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .gatekeeper-box.is-unlocked .gatekeeper-actions {
-    padding: clamp(12px, 1.8vh, 20px) clamp(28px, 3vw, 46px) clamp(26px, 4vh, 48px);
+    padding: clamp(10px, 1.5vh, 18px) clamp(22px, 2.6vw, 42px) clamp(16px, 2.8vh, 40px);
     align-items: center;
     justify-content: center;
   }
