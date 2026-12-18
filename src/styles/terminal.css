@@ -13,13 +13,15 @@
 html,
 body {
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   color-scheme: dark;
   background-color: #0B0B0E;
   background-color: var(--bg-void);
   color: var(--text-secondary);
   font-family: var(--font-body);
   overflow: hidden;
+  overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -76,12 +78,13 @@ a.btn-terminal,
 #layer-1-matrix {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
   z-index: 10;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow-x: hidden;
   background: var(--bg-void);
 }
 
@@ -218,7 +221,7 @@ body.gatekeeper-open #layer-1-matrix {
   z-index: 1;
   width: 100%;
   max-width: none;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
   min-height: 0;
   flex: 1 1 0%;
@@ -226,6 +229,7 @@ body.gatekeeper-open #layer-1-matrix {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow-x: hidden;
   background: linear-gradient(180deg, #1b1b28 0%, var(--chassis-shell) 22%, #101018 100%);
   border: 2px solid #262638;
   border-radius: 0;
@@ -821,17 +825,37 @@ body.gatekeeper-open #layer-1-matrix {
   animation-duration: 240ms;
 }
 
+.gatekeeper-cipher-text {
+  max-width: 100%;
+  min-width: 0;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
 .gatekeeper-box.is-overcharging .gatekeeper-cipher-text {
   animation: cipherDecodePulse 320ms ease-in-out infinite alternate;
 }
 
+/* Pinned terminal footer bar (stays visible while body scrolls) */
 .gatekeeper-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(8px, 1.4vh, 14px);
+  justify-content: space-between;
+  gap: 8px 14px;
   width: 100%;
-  max-width: 720px;
+  max-width: none;
+  flex-shrink: 0;
+  padding: clamp(8px, 1.25vh, 14px) clamp(12px, 2.2vw, 36px);
+  background: rgba(16, 16, 23, 0.98);
+  border-top: 1px solid var(--border-crimson);
+  transition: border-color 200ms var(--ease-out);
+}
+
+.gatekeeper-box.is-overcharging .gatekeeper-actions,
+.gatekeeper-box.is-unlocked .gatekeeper-actions {
+  border-top-color: var(--border-green);
 }
 
 .btn-hacker-red.gatekeeper-hold-btn {
@@ -899,16 +923,17 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .gatekeeper-telemetry {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  gap: 8px 14px;
+  gap: 4px 14px;
   font-family: var(--font-mono);
-  font-size: clamp(11.5px, 1vw, 14px);
+  font-size: clamp(11px, 1vw, 14px);
   color: var(--text-muted);
-  padding: 0 4px;
+  padding: 0;
 }
 
 .gatekeeper-skip-btn {
@@ -918,9 +943,12 @@ body.gatekeeper-open #layer-1-matrix {
   font-family: var(--font-mono);
   font-size: clamp(12px, 1vw, 14px);
   min-height: 44px;
-  padding: 9px 22px;
+  min-width: 44px;
+  padding: 9px 20px;
   border-radius: var(--radius-sm);
   cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
   transition: border-color var(--duration-ui) var(--ease-out), color var(--duration-ui) var(--ease-out), background-color var(--duration-ui) var(--ease-out);
 }
 
@@ -1979,7 +2007,7 @@ body.gatekeeper-open #layer-1-matrix {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
   z-index: 9999;
   border: 0;
@@ -2022,13 +2050,14 @@ body.gatekeeper-open #layer-1-matrix {
   background: transparent;
   border: 1px solid rgba(148, 163, 184, 0.3);
   color: var(--text-secondary);
-  width: 26px;
-  height: 26px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 3px;
   cursor: pointer;
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
+  touch-action: manipulation;
 }
 
 #tab-dual[data-dual-state="restricted"] {
@@ -2408,10 +2437,12 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .breach-reset-btn {
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
   font-size: clamp(11px, 0.9vw, 12.5px);
   color: var(--crimson-text);
+  touch-action: manipulation;
 }
 
 .breach-workspace {
@@ -2747,12 +2778,15 @@ body.gatekeeper-open #layer-1-matrix {
 .achievements-modal {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 90;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   overflow: hidden;
+  overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -3883,7 +3917,7 @@ body.gatekeeper-open #layer-1-matrix {
   }
 }
 
-@media (max-height: 720px) and (min-width: 680px) {
+@media (max-height: 720px) and (min-width: 768px) {
   .breach-workspace {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 16px;
@@ -4574,8 +4608,9 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .gatekeeper-actions {
-    max-width: min(1160px, 100%);
-    gap: clamp(5px, 0.8vh, 12px);
+    max-width: none;
+    padding: clamp(7px, 1vh, 13px) clamp(20px, 2.8vw, 46px);
+    gap: 8px 16px;
   }
 
   .gatekeeper-telemetry {
@@ -4797,4 +4832,167 @@ body.gatekeeper-open #layer-1-matrix {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ========================================================
+   MOBILE GUARANTEES (320px–768px Portrait & Landscape)
+   Placed last so < 768px strictly stacks in 1 column,
+   keeps >= 44×44px touch targets, and prevents horizontal scroll
+   ======================================================== */
+@media (max-width: 767px) {
+  .breach-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px;
+  }
+
+  .breach-matrix-panel,
+  .breach-daemon-panel {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .breach-panel-block {
+    align-items: center;
+    width: 100%;
+  }
+
+  .breach-matrix-grid {
+    grid-template-columns: clamp(20px, 5.5vw, 32px) repeat(4, minmax(44px, 1fr));
+    grid-template-columns: clamp(20px, 6.2cqi, 32px) repeat(4, minmax(44px, 1fr));
+    gap: clamp(4px, 1.2vw, 8px);
+    gap: clamp(4px, 1.3cqi, 8px);
+    width: 100%;
+    max-width: min(312px, 100%);
+    margin-inline: auto;
+  }
+
+  .breach-cell {
+    min-width: 44px;
+    min-height: 44px;
+    height: clamp(44px, 11vw, 52px);
+    height: clamp(44px, 12cqi, 52px);
+    padding: 0;
+    touch-action: manipulation;
+    font-size: clamp(13px, 3.4vw, 16px);
+    font-size: clamp(13px, 3.8cqi, 16px);
+  }
+
+  .breach-target-seq,
+  .breach-buffer-slots {
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: clamp(5px, 1.3vw, 10px);
+    gap: clamp(5px, 1.5cqi, 10px);
+    width: 100%;
+  }
+
+  .breach-daemon-chip,
+  .breach-buffer-slot {
+    min-width: 44px;
+    min-height: 40px;
+    padding: 6px clamp(7px, 2vw, 12px);
+    padding: 6px clamp(7px, 2.2cqi, 12px);
+    font-size: clamp(12.5px, 3.1vw, 15px);
+    font-size: clamp(12.5px, 3.5cqi, 15px);
+    border-width: 1.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .breach-reset-btn,
+  .gatekeeper-skip-btn,
+  #btn-close-achievements,
+  .btn-terminal.btn-window-util,
+  .header-nav .window-tab {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+
+  .gatekeeper-actions {
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    gap: 8px 12px;
+  }
+
+  .gatekeeper-telemetry {
+    font-size: clamp(10.5px, 2.9vw, 12.5px);
+  }
+
+  .gatekeeper-cipher-text {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .gatekeeper-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .gatekeeper-telemetry {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .gatekeeper-skip-btn {
+    width: 100%;
+    max-width: none;
+  }
+
+  .gatekeeper-chassis {
+    padding:
+      max(6px, env(safe-area-inset-top))
+      max(5px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom))
+      max(5px, env(safe-area-inset-left));
+  }
+
+  .gatekeeper-box {
+    padding: 6px 5px;
+  }
+
+  .gatekeeper-terminal-body {
+    padding: 10px 8px;
+    gap: 10px;
+  }
+
+  .breach-console {
+    padding: 8px;
+  }
+
+  .breach-matrix-grid {
+    grid-template-columns: 20px repeat(4, minmax(44px, 1fr));
+    gap: 4px;
+    max-width: min(260px, 100%);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 540px) {
+  .gatekeeper-header-block {
+    gap: 2px;
+  }
+
+  .gatekeeper-bio {
+    max-height: 22dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 8px 10px;
+  }
+
+  .breach-hint-copy {
+    display: none;
+  }
+
+  .gatekeeper-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+  }
+}
+
 
