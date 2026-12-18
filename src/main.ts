@@ -397,15 +397,58 @@ document.querySelectorAll<HTMLButtonElement>('[data-term-key]').forEach((btn) =>
 
 document.getElementById('terminal-form')?.addEventListener('submit', (e) => handleTerminalSubmit(e as SubmitEvent));
 
+function scrollTerminalToLatestLog(): void {
+  const termOut = document.getElementById('terminal-output');
+  const scrollRegion = document.getElementById('terminal-scroll-region');
+  if (termOut) termOut.scrollTop = termOut.scrollHeight;
+  if (scrollRegion) scrollRegion.scrollTop = scrollRegion.scrollHeight;
+}
+
+// Keep terminal input and command bar above mobile virtual keyboards using visualViewport
+function syncVisualViewport(): void {
+  const vv = window.visualViewport;
+  const root = document.documentElement;
+  if (!vv) {
+    root.style.removeProperty('--vv-height');
+    root.style.setProperty('--kb-offset', '0px');
+    return;
+  }
+  const kbInset = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+  const isKeyboardLikelyOpen = kbInset > 80;
+  if (isKeyboardLikelyOpen) {
+    root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+    root.style.setProperty('--kb-offset', `${Math.round(kbInset)}px`);
+    if (document.activeElement?.id === 'terminal-input') {
+      scrollTerminalToLatestLog();
+    }
+  } else {
+    root.style.removeProperty('--vv-height');
+    root.style.setProperty('--kb-offset', '0px');
+  }
+}
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncVisualViewport);
+  window.visualViewport.addEventListener('scroll', syncVisualViewport);
+  syncVisualViewport();
+}
+
 // Keep focused text inputs comfortably visible when mobile virtual keyboards open
 ['terminal-input', 'spark-stream-url-input'].forEach((id) => {
   document.getElementById(id)?.addEventListener('focus', (e) => {
     const target = e.currentTarget as HTMLElement;
     if (window.matchMedia('(max-width: 960px), (pointer: coarse)').matches) {
       window.setTimeout(() => {
+        syncVisualViewport();
+        if (id === 'terminal-input') {
+          scrollTerminalToLatestLog();
+        }
         target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }, 150);
+      }, 180);
     }
+  });
+  document.getElementById(id)?.addEventListener('blur', () => {
+    window.setTimeout(syncVisualViewport, 120);
   });
 });
 
