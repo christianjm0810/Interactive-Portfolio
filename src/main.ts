@@ -405,41 +405,77 @@ function scrollTerminalToLatestLog(): void {
   if (scrollRegion) scrollRegion.scrollTop = scrollRegion.scrollHeight;
 }
 
-// Keep terminal input and command bar docked cleanly above mobile toolbars and virtual keyboards
+let vvRafId: number | null = null;
+let vvTimerIds: number[] = [];
+
+function clearVvTimers(): void {
+  for (const id of vvTimerIds) window.clearTimeout(id);
+  vvTimerIds = [];
+}
+
+// Keep terminal input and command bar docked cleanly across Safari, Chrome (iOS/Android), and Google app
 function syncVisualViewport(): void {
   const vv = window.visualViewport;
   const root = document.documentElement;
   if (!vv) {
     root.style.removeProperty('--vv-height');
+    root.style.removeProperty('--vv-offset-top');
     return;
   }
+  // Never fight intentional pinch-to-zoom
+  if (vv.scale > 1.02) return;
+
   const isMobileViewport = window.matchMedia('(max-width: 960px), (hover: none) and (pointer: coarse)').matches;
   const kbInset = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
   const chromeDelta = Math.abs(window.innerHeight - vv.height);
-  if (isMobileViewport && (chromeDelta > 2 || vv.offsetTop > 0)) {
+  const offsetTop = vv.offsetTop > 1 ? Math.round(vv.offsetTop) : 0;
+
+  if (isMobileViewport && (chromeDelta > 1 || offsetTop > 0)) {
     root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+    root.style.setProperty('--vv-offset-top', `${offsetTop}px`);
   } else if (kbInset > 80) {
     root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+    root.style.setProperty('--vv-offset-top', `${offsetTop}px`);
   } else {
     root.style.removeProperty('--vv-height');
+    root.style.removeProperty('--vv-offset-top');
   }
-  if (kbInset > 80 && document.activeElement?.id === 'terminal-input') {
+
+  if (isMobileViewport && document.activeElement?.id === 'terminal-input' && kbInset > 80) {
     scrollTerminalToLatestLog();
   }
 }
 
+function scheduleVisualViewportSync(): void {
+  if (vvRafId !== null) return;
+  vvRafId = window.requestAnimationFrame(() => {
+    vvRafId = null;
+    syncVisualViewport();
+  });
+}
+
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', syncVisualViewport);
-  window.visualViewport.addEventListener('scroll', syncVisualViewport);
+  window.visualViewport.addEventListener('resize', scheduleVisualViewportSync);
+  window.visualViewport.addEventListener('scroll', scheduleVisualViewportSync);
+  window.addEventListener('resize', scheduleVisualViewportSync);
+  window.addEventListener('orientationchange', () => {
+    clearVvTimers();
+    vvTimerIds.push(
+      window.setTimeout(syncVisualViewport, 120),
+      window.setTimeout(syncVisualViewport, 360),
+    );
+  });
+  window.addEventListener('pageshow', scheduleVisualViewportSync);
   syncVisualViewport();
 }
 
-// Keep focused text inputs comfortably visible when mobile virtual keyboards open
+// Keep focused text inputs cleanly docked across Safari, Chrome iOS, Google app, and Android Chrome
 ['terminal-input', 'spark-stream-url-input'].forEach((id) => {
   document.getElementById(id)?.addEventListener('focus', (e) => {
     const target = e.currentTarget as HTMLElement;
-    if (window.matchMedia('(max-width: 960px), (pointer: coarse)').matches) {
-      window.setTimeout(() => {
+    if (window.matchMedia('(max-width: 960px), (hover: none) and (pointer: coarse)').matches) {
+      clearVvTimers();
+      const align = () => {
         syncVisualViewport();
         if (id === 'terminal-input') {
           const vv = window.visualViewport;
@@ -450,11 +486,25 @@ if (window.visualViewport) {
         } else {
           target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
-      }, 180);
+      };
+      vvTimerIds.push(
+        window.setTimeout(align, 160),
+        window.setTimeout(align, 380),
+      );
     }
   });
   document.getElementById(id)?.addEventListener('blur', () => {
-    window.setTimeout(syncVisualViewport, 120);
+    clearVvTimers();
+    vvTimerIds.push(
+      window.setTimeout(() => {
+        const vv = window.visualViewport;
+        if ((!vv || vv.scale <= 1.02) && (window.scrollY > 0 || window.scrollX > 0)) {
+          window.scrollTo(0, 0);
+        }
+        syncVisualViewport();
+      }, 120),
+      window.setTimeout(syncVisualViewport, 340),
+    );
   });
 });
 

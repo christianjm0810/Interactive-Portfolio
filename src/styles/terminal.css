@@ -2334,11 +2334,17 @@ body.gatekeeper-open #layer-1-matrix {
   min-width: 0;
   background: transparent;
   border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
   color: var(--hacker-green);
   font-family: var(--font-mono);
   font-size: 16px;
   font-size: max(16px, 1rem);
   line-height: 1.25;
+  height: 38px;
   min-height: 38px;
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -2348,6 +2354,7 @@ body.gatekeeper-open #layer-1-matrix {
 .terminal-input::placeholder {
   font-size: 16px;
   font-size: max(16px, 1rem);
+  line-height: 1.25;
 }
 
 .terminal-run-btn {
@@ -5137,14 +5144,32 @@ body.gatekeeper-open #layer-1-matrix {
   }
 }
 
-/* Global Mobile & Short-Viewport Terminal System Docking (Safari / Chrome iOS & Landscape) */
+/* Global Mobile & Short-Viewport Terminal System Docking (Safari / Chrome iOS & Android / Google App) */
 @media (max-width: 960px), (max-height: 500px) {
+  html,
+  body {
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+    overflow: hidden;
+    overflow-x: hidden;
+  }
+
   #layer-1-matrix,
   #layer-1-matrix.workspace-chassis {
+    position: fixed;
+    top: var(--vv-offset-top, 0px);
+    left: 0;
+    right: 0;
+    width: 100%;
     height: var(--vv-height, 100%);
     max-height: 100dvh;
     overflow: hidden;
     overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+
+  .portfolio-window-bar {
+    touch-action: pan-x manipulation;
   }
 
   .terminal-scroll-region {
@@ -5197,6 +5222,7 @@ body.gatekeeper-open #layer-1-matrix {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x manipulation;
     gap: 6px;
     width: 100%;
     max-width: 100%;
@@ -5219,12 +5245,18 @@ body.gatekeeper-open #layer-1-matrix {
     white-space: nowrap;
   }
 
+  .terminal-prompt {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
   .terminal-input {
     flex: 1 1 auto;
     min-width: 0;
     font-size: 16px;
     font-size: max(16px, 1rem);
     line-height: 1.25;
+    height: 38px;
     min-height: 38px;
     touch-action: manipulation;
   }
