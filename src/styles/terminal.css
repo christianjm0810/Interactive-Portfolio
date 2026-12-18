@@ -2337,7 +2337,17 @@ body.gatekeeper-open #layer-1-matrix {
   color: var(--hacker-green);
   font-family: var(--font-mono);
   font-size: 16px;
+  font-size: max(16px, 1rem);
+  line-height: 1.25;
   min-height: 38px;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.terminal-input::placeholder {
+  font-size: 16px;
+  font-size: max(16px, 1rem);
 }
 
 .terminal-run-btn {
@@ -5213,7 +5223,10 @@ body.gatekeeper-open #layer-1-matrix {
     flex: 1 1 auto;
     min-width: 0;
     font-size: 16px;
+    font-size: max(16px, 1rem);
+    line-height: 1.25;
     min-height: 38px;
+    touch-action: manipulation;
   }
 
   .terminal-form .terminal-run-btn {

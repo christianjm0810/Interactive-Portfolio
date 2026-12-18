@@ -442,9 +442,14 @@ if (window.visualViewport) {
       window.setTimeout(() => {
         syncVisualViewport();
         if (id === 'terminal-input') {
+          const vv = window.visualViewport;
+          if ((!vv || vv.scale <= 1.02) && (window.scrollY > 0 || window.scrollX > 0)) {
+            window.scrollTo(0, 0);
+          }
           scrollTerminalToLatestLog();
+        } else {
+          target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
-        target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }, 180);
     }
   });
