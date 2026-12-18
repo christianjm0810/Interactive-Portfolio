@@ -79,8 +79,7 @@ a.btn-terminal,
   position: relative;
   width: 100%;
   height: 100vh;
-  height: var(--vv-height, 100dvh);
-  max-height: 100%;
+  height: 100dvh;
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -2147,24 +2146,11 @@ body.gatekeeper-open #layer-1-matrix {
 
 /* System Telemetry & Terminal */
 .system-split {
-  flex: 1 1 auto;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  max-height: 100%;
-  min-height: 0;
   overflow: hidden;
-}
-
-.terminal-scroll-region {
-  flex: 1 1 auto;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
 }
 
 .telemetry-strip {
@@ -2174,7 +2160,6 @@ body.gatekeeper-open #layer-1-matrix {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  flex-shrink: 0;
 }
 
 .telemetry-card {
@@ -2210,12 +2195,8 @@ body.gatekeeper-open #layer-1-matrix {
   overflow-wrap: anywhere;
 }
 
-.telemetry-value-spec {
-  font-size: 13px;
-}
-
 .terminal-console {
-  flex: 1 1 auto;
+  flex: 1;
   background: rgba(11, 11, 14, 0.92);
   display: flex;
   flex-direction: column;
@@ -2227,8 +2208,7 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .terminal-output {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1;
   padding: 14px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2240,24 +2220,13 @@ body.gatekeeper-open #layer-1-matrix {
   z-index: 2;
 }
 
-/* Pinned bottom command dock (quick keys + command input + RUN button) */
-.terminal-footer-bar {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  background: rgba(12, 12, 18, 0.98);
-  border-top: 1px solid var(--border-crimson);
-  padding-bottom: calc(8px + env(safe-area-inset-bottom));
-  z-index: 5;
-}
-
 .terminal-quick-keys {
   display: none;
   align-items: center;
   flex-wrap: nowrap;
   gap: 6px;
   padding: 6px 10px;
-  border-bottom: 1px solid var(--border-muted);
+  border-top: 1px solid var(--border-muted);
   background: rgba(14, 14, 21, 0.96);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -2274,14 +2243,13 @@ body.gatekeeper-open #layer-1-matrix {
 
 .terminal-key-btn {
   flex: 0 0 auto;
-  min-height: 40px;
+  min-height: 44px;
   min-width: 44px;
   padding: 6px 11px;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   scroll-snap-align: start;
-  touch-action: manipulation;
 }
 
 .terminal-key-tab {
@@ -2292,8 +2260,9 @@ body.gatekeeper-open #layer-1-matrix {
 .terminal-form {
   display: flex;
   align-items: center;
+  border-top: 1px solid var(--border-crimson);
   background: rgba(11, 11, 14, 0.98);
-  padding: 8px 12px 0;
+  padding: 8px 12px;
   gap: 8px;
   z-index: 2;
 }
@@ -2310,7 +2279,7 @@ body.gatekeeper-open #layer-1-matrix {
 }
 
 .terminal-input {
-  flex: 1 1 auto;
+  flex: 1;
   min-width: 0;
   background: transparent;
   border: 0;
@@ -2318,18 +2287,6 @@ body.gatekeeper-open #layer-1-matrix {
   font-family: var(--font-mono);
   font-size: 16px;
   min-height: 40px;
-}
-
-.terminal-run-btn {
-  flex-shrink: 0;
-  min-height: 40px;
-  min-width: 44px;
-  white-space: nowrap;
-  touch-action: manipulation;
-}
-
-.show-mobile-inline {
-  display: none;
 }
 
 /* Scrollbar */
@@ -3493,51 +3450,36 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .portfolio-window-bar {
-    padding: 4px 6px;
-    gap: 5px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .portfolio-window-bar::-webkit-scrollbar {
-    display: none;
+    padding: 6px 8px;
+    gap: 6px;
   }
 
   .window-bar-left {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
   }
 
   .window-bar-right {
-    gap: 4px;
-    flex: 0 0 auto;
+    gap: 6px;
   }
 
   .header-nav {
-    order: 0;
-    width: auto;
-    flex: 0 0 auto;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 4px;
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .header-nav .window-tab {
-    width: auto;
-    flex: 0 0 auto;
+    width: 100%;
     min-width: 0;
-    min-height: 40px;
-    padding: 5px 8px;
-    font-size: 10.5px;
-    white-space: nowrap;
+    padding: 6px;
+    font-size: 11px;
+    white-space: normal;
     text-align: center;
-    line-height: 1.2;
-  }
-
-  .show-mobile-inline {
-    display: inline;
+    line-height: 1.25;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .portfolio-identity-bar {
@@ -3565,30 +3507,19 @@ body.gatekeeper-open #layer-1-matrix {
 
   .telemetry-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 5px 6px;
-    gap: 5px;
+    padding: 6px 8px;
+    gap: 6px;
   }
 
   .telemetry-card {
-    padding: 4px 7px;
+    padding: 7px 9px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1px;
-  }
-
-  .telemetry-label {
-    font-size: 9.5px;
-    letter-spacing: 0.04em;
+    gap: 3px;
   }
 
   .telemetry-value {
     text-align: left;
-    font-size: 12px;
-    line-height: 1.2;
-  }
-
-  .telemetry-value-spec {
-    font-size: 10.5px;
   }
 
   #layer-3-gatekeeper {
@@ -4280,61 +4211,48 @@ body.gatekeeper-open #layer-1-matrix {
     display: flex;
   }
 
-  /* Compact 1-row Telemetry + Real Internal Scroll + Pinned Footer in Landscape Terminal */
+  /* Compact 1-row Telemetry + Quick-Keys + Visible Short Prompt in Landscape Terminal */
   .telemetry-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 4px 6px;
-    gap: 4px;
+    padding: 5px 8px;
+    gap: 6px;
   }
 
   .telemetry-card {
     flex-direction: column;
     align-items: flex-start;
-    padding: 3px 6px;
+    padding: 4px 7px;
     gap: 1px;
   }
 
   .telemetry-label {
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .telemetry-value {
     text-align: left;
-    font-size: 11px;
-    line-height: 1.15;
-  }
-
-  .telemetry-value-spec {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .terminal-console {
-    flex: 1 0 auto;
-    min-height: 0;
-    font-size: 13px;
-    overflow: visible;
+    min-height: clamp(190px, 54dvh, 280px);
+    font-size: 13.5px;
   }
 
   .terminal-output {
-    padding: 6px 10px;
-    line-height: 1.45;
-    overflow-y: visible;
-  }
-
-  .terminal-footer-bar {
-    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    padding: 8px 12px;
+    line-height: 1.5;
   }
 
   .terminal-quick-keys {
     display: flex;
-    padding: 4px 6px;
+    padding: 4px 8px;
     gap: 5px;
   }
 
   .terminal-key-btn {
-    min-height: 40px;
-    padding: 4px 9px;
-    font-size: 11.5px;
+    min-height: 44px;
+    padding: 6px 10px;
   }
 
   .terminal-prompt-full {
@@ -4346,7 +4264,7 @@ body.gatekeeper-open #layer-1-matrix {
   }
 
   .terminal-form {
-    padding: 5px 8px 0;
+    padding: 5px 8px;
     gap: 6px;
   }
 
@@ -5074,103 +4992,6 @@ body.gatekeeper-open #layer-1-matrix {
     align-items: center;
     justify-content: space-between;
     padding: 6px 10px;
-  }
-}
-
-/* Mobile & Short-Viewport Terminal System Guarantees (iOS Safari/Chrome safe) */
-@media (max-width: 960px), (max-height: 500px) {
-  #layer-1-matrix,
-  #layer-1-matrix.workspace-chassis {
-    height: 100vh;
-    height: var(--vv-height, 100dvh);
-    max-height: 100%;
-    overflow: hidden;
-  }
-
-  .terminal-scroll-region {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-  }
-
-  .terminal-console {
-    flex: 1 0 auto;
-    min-height: 0;
-    overflow: visible;
-  }
-
-  .terminal-output {
-    overflow-y: visible;
-    flex: 1 0 auto;
-    padding: 8px 10px;
-  }
-
-  .terminal-footer-bar {
-    flex-shrink: 0;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
-  }
-
-  .terminal-quick-keys {
-    display: flex;
-  }
-
-  .terminal-input {
-    font-size: 16px;
-  }
-
-  .terminal-run-btn {
-    min-height: 40px;
-    padding: 6px 12px;
-  }
-}
-
-@media (max-height: 500px) {
-  .portfolio-window-bar {
-    padding: 3px 6px;
-    gap: 4px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .portfolio-window-bar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .header-nav .window-tab,
-  .btn-terminal.btn-window-util {
-    min-height: 40px;
-    padding: 4px 8px;
-    font-size: 10.5px;
-    white-space: nowrap;
-  }
-
-  #module-system .module-topbar {
-    padding: 3px 8px;
-  }
-
-  #module-system .module-crown,
-  #module-system .module-console-deck {
-    display: none;
-  }
-
-  .telemetry-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 3px 6px;
-    gap: 4px;
-  }
-
-  .telemetry-card {
-    padding: 2px 5px;
-  }
-
-  .terminal-form {
-    padding: 4px 8px 0;
   }
 }
 

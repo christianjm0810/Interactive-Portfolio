@@ -295,9 +295,5 @@ export function createTerminalExecutor(
       termOut.firstElementChild?.remove();
     }
     termOut.scrollTop = termOut.scrollHeight;
-    const scrollRegion = document.getElementById('terminal-scroll-region');
-    if (scrollRegion) {
-      scrollRegion.scrollTop = scrollRegion.scrollHeight;
-    }
   };
 }
