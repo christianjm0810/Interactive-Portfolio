@@ -89,16 +89,17 @@ function detectDualScreenCapability(): { restricted: boolean; reason: string } {
     isExtended = false;
   }
 
+  const isMobileCoarse = window.matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)').matches;
   if (isEmbedded || !policyAllows) {
     return {
       restricted: true,
       reason: 'DUAL_SCREEN: EMBED_RESTRICTED — Multi-pantalla bloqueada por iframe/policy; usando split-pane interno.'
     };
   }
-  if (!hasApi && !isExtended) {
+  if (isMobileCoarse || (!hasApi && !isExtended)) {
     return {
       restricted: true,
-      reason: 'DUAL_SCREEN: SINGLE_DISPLAY — API multi-pantalla no disponible; usando split-pane interno.'
+      reason: 'DUAL_SCREEN: EMBED_RESTRICTED — Multi-pantalla no disponible en este dispositivo; usando split-pane interno.'
     };
   }
   return { restricted: false, reason: 'Modo Dual: Juegos y Consola simultáneos (split-pane)' };
@@ -397,15 +398,58 @@ document.querySelectorAll<HTMLButtonElement>('[data-term-key]').forEach((btn) =>
 
 document.getElementById('terminal-form')?.addEventListener('submit', (e) => handleTerminalSubmit(e as SubmitEvent));
 
+function scrollTerminalToLatestLog(): void {
+  const termOut = document.getElementById('terminal-output');
+  const scrollRegion = document.getElementById('terminal-scroll-region');
+  if (termOut) termOut.scrollTop = termOut.scrollHeight;
+  if (scrollRegion) scrollRegion.scrollTop = scrollRegion.scrollHeight;
+}
+
+// Keep terminal input and command bar docked cleanly above mobile toolbars and virtual keyboards
+function syncVisualViewport(): void {
+  const vv = window.visualViewport;
+  const root = document.documentElement;
+  if (!vv) {
+    root.style.removeProperty('--vv-height');
+    return;
+  }
+  const isMobileViewport = window.matchMedia('(max-width: 960px), (hover: none) and (pointer: coarse)').matches;
+  const kbInset = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+  const chromeDelta = Math.abs(window.innerHeight - vv.height);
+  if (isMobileViewport && (chromeDelta > 2 || vv.offsetTop > 0)) {
+    root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+  } else if (kbInset > 80) {
+    root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+  } else {
+    root.style.removeProperty('--vv-height');
+  }
+  if (kbInset > 80 && document.activeElement?.id === 'terminal-input') {
+    scrollTerminalToLatestLog();
+  }
+}
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncVisualViewport);
+  window.visualViewport.addEventListener('scroll', syncVisualViewport);
+  syncVisualViewport();
+}
+
 // Keep focused text inputs comfortably visible when mobile virtual keyboards open
 ['terminal-input', 'spark-stream-url-input'].forEach((id) => {
   document.getElementById(id)?.addEventListener('focus', (e) => {
     const target = e.currentTarget as HTMLElement;
     if (window.matchMedia('(max-width: 960px), (pointer: coarse)').matches) {
       window.setTimeout(() => {
+        syncVisualViewport();
+        if (id === 'terminal-input') {
+          scrollTerminalToLatestLog();
+        }
         target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }, 150);
+      }, 180);
     }
+  });
+  document.getElementById(id)?.addEventListener('blur', () => {
+    window.setTimeout(syncVisualViewport, 120);
   });
 });
 

@@ -507,32 +507,36 @@
               </div>
 
               <div class="system-split">
-                <div class="telemetry-strip">
-                  <div class="telemetry-card">
-                    <span class="telemetry-label">CORE FPS</span>
-                    <span id="sys-metric-fps" class="telemetry-value" style="color: var(--hacker-green);">60.0</span>
+                <div id="terminal-scroll-region" class="terminal-scroll-region terminal-scroll">
+                  <div class="telemetry-strip">
+                    <div class="telemetry-card">
+                      <span class="telemetry-label">CORE FPS</span>
+                      <span id="sys-metric-fps" class="telemetry-value" style="color: var(--hacker-green);">60.0</span>
+                    </div>
+                    <div class="telemetry-card">
+                      <span class="telemetry-label">Session Time</span>
+                      <span id="sys-metric-time" class="telemetry-value" style="color: var(--crimson-text);">00:00:00</span>
+                    </div>
+                    <div class="telemetry-card">
+                      <span class="telemetry-label">ACTIONS</span>
+                      <span id="sys-metric-events" class="telemetry-value" style="color: var(--hacker-green);">0</span>
+                    </div>
+                    <div class="telemetry-card">
+                      <span class="telemetry-label">SPECIALIZATION</span>
+                      <span class="telemetry-value telemetry-value-spec" style="color: var(--crimson-text);">C++ and Unreal Engine 5 Blueprints</span>
+                    </div>
                   </div>
-                  <div class="telemetry-card">
-                    <span class="telemetry-label">Session Time</span>
-                    <span id="sys-metric-time" class="telemetry-value" style="color: var(--crimson-text);">00:00:00</span>
-                  </div>
-                  <div class="telemetry-card">
-                    <span class="telemetry-label">ACTIONS</span>
-                    <span id="sys-metric-events" class="telemetry-value" style="color: var(--hacker-green);">0</span>
-                  </div>
-                  <div class="telemetry-card">
-                    <span class="telemetry-label">SPECIALIZATION</span>
-                    <span class="telemetry-value" style="font-size: 13px; color: var(--crimson-text);">C++ and Unreal Engine 5 Blueprints</span>
+
+                  <div class="terminal-console">
+                    <div id="terminal-output" class="terminal-scroll terminal-output" role="log" aria-live="polite" aria-label="Salida de la consola">
+                      <div style="color: var(--hacker-green); font-weight: 700;">[TERMINAL SYSTEM] CYBER-NOIR PROTOCOL INITIATED</div>
+                      <div style="color: var(--text-secondary);">Authenticated Profile : <strong style="color: #fff;">Christian Jiménez Machuca</strong> (Videogames Gameplay Programmer).</div>
+                      <div style="color: var(--crimson-text); margin: 4px 0 8px 0;"> Write <strong style="color: var(--hacker-green);">help</strong> to see commands or use buttons above.</div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="terminal-console">
-                  <div id="terminal-output" class="terminal-scroll terminal-output" role="log" aria-live="polite" aria-label="Salida de la consola">
-                    <div style="color: var(--hacker-green); font-weight: 700;">[TERMINAL SYSTEM] CYBER-NOIR PROTOCOL INITIATED</div>
-                    <div style="color: var(--text-secondary);">Authenticated Profile : <strong style="color: #fff;">Christian Jiménez Machuca</strong> (Videogames Gameplay Programmer).</div>
-                    <div style="color: var(--crimson-text); margin: 4px 0 8px 0;"> Write <strong style="color: var(--hacker-green);">help</strong> to see commands or use buttons above.</div>
-                  </div>
-
+                <div id="terminal-footer-bar" class="terminal-footer-bar">
                   <div id="terminal-quick-keys" class="terminal-quick-keys" role="toolbar" aria-label="Teclas rápidas de terminal">
                     <button type="button" class="btn-terminal terminal-key-btn" data-term-key="prev" aria-label="Comando anterior del historial">↑</button>
                     <button type="button" class="btn-terminal terminal-key-btn" data-term-key="next" aria-label="Comando siguiente del historial">↓</button>
@@ -542,6 +546,7 @@
                     <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="skills">skills</button>
                     <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="projects">projects</button>
                     <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="rank">rank</button>
+                    <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="nmap">nmap</button>
                     <button type="button" class="btn-terminal terminal-key-btn" data-term-cmd="clear">clear</button>
                   </div>
 
@@ -555,12 +560,14 @@
                       type="text"
                       id="terminal-input"
                       class="terminal-input"
+                      enterkeyhint="send"
                       autocomplete="off"
-                      autocapitalize="off"
+                      autocapitalize="none"
+                      autocorrect="off"
                       spellcheck="false"
-                      placeholder="WRITE 'help', 'bio', 'skills', 'projects', 'spark 1'..."
+                      placeholder="help, bio, skills, rank..."
                     />
-                    <button type="submit" class="btn-terminal" style="border-color: var(--crimson-red); color: var(--hacker-green); font-weight: 700;">
+                    <button type="submit" class="btn-terminal terminal-run-btn" style="border-color: var(--crimson-red); color: var(--hacker-green); font-weight: 700;">
                       EXECUTE ↵
                     </button>
                   </form>
