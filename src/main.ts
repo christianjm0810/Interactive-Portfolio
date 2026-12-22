@@ -136,61 +136,210 @@ function syncSystemFocusReadout(): void {
   systemState.textContent = hasFocus ? 'ACTIVE' : 'STANDBY';
 }
 
-function switchMainModule(mod: MainModule): void {
-  audioEngine.playClick();
-  recordTelemetryEvent('MOD_SWITCH', mod);
+const MODULE_SCRAMBLE_CHARS = '0123456789ABCDEF#%$*+=';
+const MODULE_EXIT_MS = 220;
+const MODULE_ENTER_CLEANUP_MS = 780;
+const MODULE_DECODE_MS = 480;
 
+let activeMainModule: MainModule = 'SPARK';
+let moduleSwitchToken = 0;
+let moduleTransitionTimers: number[] = [];
+let moduleDecodeRafIds: number[] = [];
+const moduleBrandDefaults = new WeakMap<HTMLElement, string>();
+
+const prefersReducedMotion = (): boolean =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function clearModuleTransitions(): void {
+  moduleSwitchToken += 1;
+  for (const id of moduleTransitionTimers) window.clearTimeout(id);
+  moduleTransitionTimers = [];
+  for (const id of moduleDecodeRafIds) window.cancelAnimationFrame(id);
+  moduleDecodeRafIds = [];
+
+  ['module-spark', 'module-system'].forEach((id) => {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    sec.querySelectorAll<HTMLElement>('.monitor-unit-brand, .monitor-plate-accent').forEach((el) => {
+      const orig = moduleBrandDefaults.get(el);
+      if (orig !== undefined) el.textContent = orig;
+    });
+  });
+}
+
+function scheduleModuleTimer(fn: () => void, ms: number): void {
+  const id = window.setTimeout(() => {
+    moduleTransitionTimers = moduleTransitionTimers.filter((t) => t !== id);
+    fn();
+  }, ms);
+  moduleTransitionTimers.push(id);
+}
+
+function decodeModuleMonospace(el: HTMLElement | null, durationMs = MODULE_DECODE_MS): void {
+  if (!el || prefersReducedMotion()) return;
+  if (!moduleBrandDefaults.has(el)) {
+    moduleBrandDefaults.set(el, el.textContent ?? '');
+  }
+  const finalText = moduleBrandDefaults.get(el) ?? '';
+  if (!finalText.length) return;
+
+  const token = moduleSwitchToken;
+  const start = performance.now();
+  const len = finalText.length;
+
+  const tick = (now: number) => {
+    if (token !== moduleSwitchToken || !el.isConnected) return;
+    const progress = Math.min(1, (now - start) / durationMs);
+    if (progress >= 1) {
+      el.textContent = finalText;
+      return;
+    }
+    const eased = 1 - Math.pow(1 - progress, 1.35);
+    const resolved = Math.floor(eased * len);
+    const step = Math.floor(now / 68);
+    let out = '';
+    for (let i = 0; i < len; i++) {
+      const ch = finalText[i];
+      if (i < resolved || ch === ' ' || ch === '/') {
+        out += ch;
+      } else {
+        out += MODULE_SCRAMBLE_CHARS[(step + i * 7) % MODULE_SCRAMBLE_CHARS.length];
+      }
+    }
+    el.textContent = out;
+    moduleDecodeRafIds.push(window.requestAnimationFrame(tick));
+  };
+
+  moduleDecodeRafIds.push(window.requestAnimationFrame(tick));
+}
+
+function triggerModuleEnter(sec: HTMLElement): void {
+  sec.classList.remove('is-module-exiting', 'is-module-entering');
+  if (prefersReducedMotion()) return;
+  void sec.offsetWidth;
+  sec.classList.add('is-module-entering');
+
+  const brandEl = sec.querySelector<HTMLElement>('.monitor-unit-brand');
+  const plateEl = sec.querySelector<HTMLElement>('.monitor-plate-accent');
+  decodeModuleMonospace(brandEl, MODULE_DECODE_MS);
+  decodeModuleMonospace(plateEl, Math.round(MODULE_DECODE_MS * 0.78));
+
+  const token = moduleSwitchToken;
+  scheduleModuleTimer(() => {
+    if (token !== moduleSwitchToken) return;
+    sec.classList.remove('is-module-entering');
+  }, MODULE_ENTER_CLEANUP_MS);
+}
+
+function switchMainModule(mod: MainModule): void {
   const mainWorkspace = document.getElementById('main-workspace');
   const sparkSec = document.getElementById('module-spark');
   const systemSec = document.getElementById('module-system');
   const tabSpark = document.getElementById('tab-spark');
   const tabSystem = document.getElementById('tab-system');
   const tabDual = document.getElementById('tab-dual');
+  const gate = document.getElementById('layer-3-gatekeeper');
 
   if (!sparkSec || !systemSec || !tabSpark || !tabSystem) return;
 
-  mainWorkspace?.classList.toggle('is-dual-view', mod === 'DUAL');
+  const sparkVisible = !sparkSec.classList.contains('hidden');
+  const systemVisible = !systemSec.classList.contains('hidden');
+  const wantSpark = mod === 'SPARK' || mod === 'DUAL';
+  const wantSystem = mod === 'SYSTEM' || mod === 'DUAL';
+  const alreadyShowingTarget =
+    mod === activeMainModule && sparkVisible === wantSpark && systemVisible === wantSystem;
+
+  audioEngine.playClick();
+  recordTelemetryEvent('MOD_SWITCH', mod);
 
   tabSpark.classList.remove('active');
   tabSystem.classList.remove('active');
   tabDual?.classList.remove('active');
-
   tabSpark.setAttribute('aria-selected', 'false');
   tabSystem.setAttribute('aria-selected', 'false');
   tabDual?.setAttribute('aria-selected', 'false');
 
   if (mod === 'SPARK') {
-    sparkSec.classList.remove('hidden');
-    systemSec.classList.add('hidden');
     tabSpark.classList.add('active');
     tabSpark.setAttribute('aria-selected', 'true');
-    sparkEngine.resize();
-    sparkEngine.updateUIControls();
   } else if (mod === 'SYSTEM') {
-    sparkSec.classList.add('hidden');
-    systemSec.classList.remove('hidden');
     tabSystem.classList.add('active');
     tabSystem.setAttribute('aria-selected', 'true');
-    sparkEngine.pauseAllGames();
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      document.getElementById('terminal-input')?.focus();
-    }
-  } else if (mod === 'DUAL') {
-    sparkSec.classList.remove('hidden');
-    systemSec.classList.remove('hidden');
+  } else {
     tabDual?.classList.add('active');
     tabDual?.setAttribute('aria-selected', 'true');
-    if (dualScreenRestricted) {
-      showWorkspaceEmbedNotice(
-        tabDual?.title || 'DUAL_SCREEN: EMBED_RESTRICTED — Usando split-pane interno.'
-      );
-    }
-    sparkEngine.resize();
-    sparkEngine.updateUIControls();
   }
 
-  syncSparkFocusReadout();
-  syncSystemFocusReadout();
+  if (alreadyShowingTarget) {
+    return;
+  }
+
+  clearModuleTransitions();
+  const token = moduleSwitchToken;
+  const gateStillOpen = Boolean(gate && !gate.classList.contains('dismissed'));
+  const shouldAnimate = !prefersReducedMotion() && !gateStillOpen;
+
+  const outgoing: HTMLElement[] = [];
+  if (sparkVisible && !wantSpark) outgoing.push(sparkSec);
+  if (systemVisible && !wantSystem) outgoing.push(systemSec);
+
+  const incoming: HTMLElement[] = [];
+  if (!sparkVisible && wantSpark) incoming.push(sparkSec);
+  if (!systemVisible && wantSystem) incoming.push(systemSec);
+
+  const applyTargetState = (): void => {
+    if (token !== moduleSwitchToken) return;
+    activeMainModule = mod;
+    mainWorkspace?.classList.toggle('is-dual-view', mod === 'DUAL');
+
+    sparkSec.classList.remove('is-module-exiting');
+    systemSec.classList.remove('is-module-exiting');
+
+    if (mod === 'SPARK') {
+      sparkSec.classList.remove('hidden');
+      systemSec.classList.add('hidden');
+      sparkEngine.resize();
+      sparkEngine.updateUIControls();
+    } else if (mod === 'SYSTEM') {
+      sparkSec.classList.add('hidden');
+      systemSec.classList.remove('hidden');
+      sparkEngine.pauseAllGames();
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.getElementById('terminal-input')?.focus();
+      }
+    } else {
+      sparkSec.classList.remove('hidden');
+      systemSec.classList.remove('hidden');
+      if (dualScreenRestricted) {
+        showWorkspaceEmbedNotice(
+          tabDual?.title || 'DUAL_SCREEN: EMBED_RESTRICTED — Usando split-pane interno.'
+        );
+      }
+      sparkEngine.resize();
+      sparkEngine.updateUIControls();
+    }
+
+    if (shouldAnimate) {
+      incoming.forEach((sec) => triggerModuleEnter(sec));
+    }
+
+    syncSparkFocusReadout();
+    syncSystemFocusReadout();
+  };
+
+  // Smoothly fade out outgoing panel(s) before swapping visibility
+  if (shouldAnimate && outgoing.length > 0) {
+    sparkSec.classList.remove('is-module-entering');
+    systemSec.classList.remove('is-module-entering');
+    outgoing.forEach((sec) => {
+      sec.classList.remove('is-module-exiting');
+      void sec.offsetWidth;
+      sec.classList.add('is-module-exiting');
+    });
+    scheduleModuleTimer(applyTargetState, MODULE_EXIT_MS);
+  } else {
+    applyTargetState();
+  }
 }
 
 const sparkModuleEl = document.getElementById('module-spark');
