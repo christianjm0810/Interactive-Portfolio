@@ -4,7 +4,7 @@ import { SparkStreamEngine } from './sparkEngine';
 import { markSessionStart, recordTelemetryEvent } from './telemetry';
 
 export const DECODED_BIO_TEXT =
-  'Recent graduate in Art and Design of Video Games with a major in Programming, eager to contribute technical ability in game development. Proven experience through internship work on special simulation projects, with strong foundations in C++ and Unreal Engine 5.';
+  'Welcome to the underground, stranger. You’ve just booted up an ancient cyber-noir hacker console holding the digital archives and past projects of Christian Jiménez, a video game programmer.';
 
 const HEX_POOL = ['1C', '55', 'BD', 'E9', '7A'] as const;
 const CIPHER_GLYPHS = 'XFKQZ#%&@!*+=[]{}<>?/|~01∆⟦⟧';
@@ -415,7 +415,7 @@ export function initGatekeeper(
     } else {
       const targetHeading = 'IDENTITY: CHRISTIAN JIMÉNEZ MACHUCA';
       const targetSubtitle = '// DECRYPTION COMPLETE · CLEARANCE GRANTED //';
-      const targetBioLabel = 'DECRYPTED_PROFILE // READ AT YOUR PACE';
+      const targetBioLabel = 'DECRYPTED_MESSAGE ';
 
       if (animateUnlock && !prefersReducedMotion()) {
         const token = transitionToken;
